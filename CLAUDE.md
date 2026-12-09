@@ -22,6 +22,15 @@ Changes are published with GitHub Desktop (commit and push to `main`), which dep
 - **Vor jeder Änderung:** Kurz in einfachen Worten erklären, was du vorhast.
 - **Wenn `database.rules.json` geändert wird:** Am Schluss ausdrücklich daran erinnern, die Regeln von Hand in die Firebase-Konsole zu kopieren (Realtime Database → Regeln → Veröffentlichen). Dazu sagen, ob zuerst der Code oder zuerst die Regeln live gehen müssen und warum.
 
+## Lehrmittel-Kontext
+
+- Planung und Lehrmittel-Kontext liegen im Obsidian-Ordner der Lehrperson. Er ist als zusätzlicher Ordner eingebunden (Pfad nur in `.claude/settings.local.json`, nie ins Repo schreiben).
+  - Übersicht und Regeln zum Fach: Notizen unter `Faecher/Mathematik` im Obsidian-Vault (Einstieg «Mathematik Uebersicht», Stand pro Klasse «Mathematik 7 Stand» / «Mathematik 8 Stand», Plattform «Mathematik Lernplattform», Niveaus und Bloom unter `Allgemein`).
+  - Material pro Lernumgebung: Ordner `Mathematik/<Klasse>/LU <Buchstabe> <Titel>` mit Mathplan, Theorieblatt, Arbeitsblättern, Kurztest und Prüfung (Word) sowie Markdown-Notizen (`Quellen_Pruefung_…`, `Aenderungen_…`).
+- Vor jeder neuen Aufgabenart die Notizen und den Mathplan der betroffenen Lernumgebung lesen.
+- Notizen und Dateien in Obsidian nur lesen, nie verändern, ausser die Lehrperson sagt es ausdrücklich.
+- Nie Texte, Aufgaben oder Bilder aus dem Mathbuch wörtlich in `index.html` übernehmen. Eigene Aufgaben zu den gleichen Lernzielen erfinden.
+
 ## Structure
 
 The comment at the top of the file is the map: search for these markers with Ctrl+F.
