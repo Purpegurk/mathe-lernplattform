@@ -1,0 +1,66 @@
+{
+  "rules": {
+    "admins": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    },
+    "students": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      "$code": {
+        ".read": "auth != null && $code.length === 8",
+        "xp": {
+          ".write": "auth != null && root.child('students').child($code).child('firstName').exists()",
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "streak": {
+          ".write": "auth != null && root.child('students').child($code).child('firstName').exists()",
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "badges": {
+          ".write": "auth != null && root.child('students').child($code).child('firstName').exists()"
+        },
+        "$field": {
+          ".write": "auth != null && $field.beginsWith('theory_') && root.child('students').child($code).child('firstName').exists()",
+          ".validate": "!$field.beginsWith('theory_') || newData.isBoolean()"
+        }
+      }
+    },
+    "results": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      "$code": {
+        ".read": "auth != null && root.child('students').child($code).child('firstName').exists()",
+        "$id": {
+          ".write": "auth != null && !data.exists() && $id.matches(/^[a-z0-9]{6,24}$/) && root.child('students').child($code).child('firstName').exists()",
+          ".validate": "newData.hasChildren(['id', 'class', 'topic', 'subtopic', 'level', 'mode', 'score', 'total', 'percent', 'grade', 'date']) && newData.child('class').val() === newData.parent().parent().parent().child('students').child($code).child('class').val()",
+          "id": { ".validate": "newData.val() === $id" },
+          "class": { ".validate": "newData.isString() && newData.val().length <= 10" },
+          "topic": { ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{1,60}$/)" },
+          "subtopic": { ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{1,60}$/)" },
+          "topicName": { ".validate": "newData.isString() && newData.val().length <= 200" },
+          "subtopicName": { ".validate": "newData.isString() && newData.val().length <= 200" },
+          "level": { ".validate": "newData.isString() && newData.val().matches(/^[GEF]$/)" },
+          "mode": { ".validate": "newData.val() === 'test' || newData.val() === 'practice'" },
+          "score": { ".validate": "newData.isNumber()" },
+          "total": { ".validate": "newData.isNumber()" },
+          "percent": { ".validate": "newData.isNumber()" },
+          "grade": { ".validate": "newData.isNumber()" },
+          "duration": { ".validate": "newData.isNumber()" },
+          "date": { ".validate": "newData.isString() && newData.val().length <= 40" },
+          "details": { ".validate": "newData.hasChildren()" },
+          "$other": { ".validate": false }
+        }
+      }
+    },
+    "topicVisibility": {
+      ".read": "auth != null",
+      ".write": "auth != null && root.child('admins').child(auth.uid).val() === true"
+    },
+    "testUnlocks": {
+      ".read": "auth != null",
+      ".write": "auth != null && root.child('admins').child(auth.uid).val() === true"
+    }
+  }
+}
