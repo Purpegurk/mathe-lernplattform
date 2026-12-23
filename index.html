@@ -12,6 +12,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MathTrainer</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2215%22 fill=%22%232f4b7c%22/%3E%3Cpath d=%22M11 34 L21 46 L34 17 H53%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%226.5%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Ccircle cx=%2245%22 cy=%2237%22 r=%226.5%22 fill=%22%23f08a4b%22/%3E%3C/svg%3E">
 <meta name="description" content="Üben passend zum Mathbuch: Lernumgebungen der 7. und 8. Klasse und Basistraining in G, E und F.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -45,7 +46,7 @@ button { cursor: pointer; }
 .topbar { position: sticky; top: 0; z-index: 50; background: rgba(255, 255, 255, .92); backdrop-filter: saturate(1.4) blur(8px); border-bottom: 1px solid var(--line); }
 .topbar-in { max-width: 1120px; margin: 0 auto; height: 60px; padding: 0 20px; display: flex; align-items: center; gap: 18px; }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; letter-spacing: -.01em; cursor: pointer; user-select: none; border: 0; background: none; padding: 5px 0; border-radius: 9px; }
-.brand-mark { width: 30px; height: 30px; border-radius: 9px; background: var(--accent); color: #fff; display: grid; place-items: center; font-size: 16px; font-weight: 700; }
+.brand-mark { width: 32px; height: 32px; flex: none; display: block; }
 .nav { display: flex; gap: 4px; margin-left: 8px; }
 .nav button { border: 0; background: none; padding: 9px 12px; border-radius: 8px; color: var(--muted); font-weight: 500; font-size: 14px; }
 .nav button:hover { background: var(--surface-2); color: var(--text); }
@@ -710,7 +711,7 @@ table.dt th button:focus-visible, table.dt tbody tr:focus-visible { outline-offs
 
 <header class="topbar">
   <div class="topbar-in">
-    <button class="brand" onclick="goStart()" aria-label="MathTrainer, zur Startseite"><span class="brand-mark" aria-hidden="true">∑</span><span>MathTrainer</span></button>
+    <button class="brand" onclick="goStart()" aria-label="MathTrainer, zur Startseite"><svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#2f4b7c"/><path d="M11 34 L21 46 L34 17 H53" fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="45" cy="37" r="6.5" fill="#f08a4b"/></svg><span>MathTrainer</span></button>
     <nav class="nav" id="nav" style="display:none">
       <button data-nav="home" onclick="openHome()">Übersicht</button>
       <button data-nav="progress" onclick="openProgress()"><span class="hide-sm">Mein </span>Fortschritt</button>
