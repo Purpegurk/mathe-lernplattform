@@ -3569,13 +3569,15 @@ const H7BAU = [
   { name: 'Rahmen', it: 'Plättchen', a: 2, b: 6, el: n => [[0, 0, 1], [0, 1, 1], [0, 2, 1], ...h7rep(n, i => [[i, 0, i], [i, 2, i]]), [n + 1, 0, 1], [n + 1, 1, 1], [n + 1, 2, 1]] },
 ];
 const h7n = (f, n) => f.a * n + f.b;
-// Figuren nebeneinander zeichnen. L = [[Nummer, Beschriftung, ohne letztes Teil?], …], neu = dazugekommene Teile orange
+// Figuren nebeneinander zeichnen. L = [[Nummer, Beschriftung, ohne letztes Teil?], …]
+// neu: true = dazugekommene Teile orange, 'term' = alles, was wächst, orange und der feste Teil blau
+const h7fest = (f, i, len) => f.name === 'Fahne' ? i === 2 : f.name === 'Rahmen' ? i < 3 || i >= len - 3 : i < f.b;
 function svgBau(f, L, neu) {
   const T = 15, stick = f.it === 'Hölzchen'; let h = '', x0 = 6, H = 0;
   const F = L.map(([n, lab, less]) => { let E = f.el(n); if (less) { const k = E.map(e => e[e.length - 1]).lastIndexOf(n); E = E.filter((e, i) => i !== k); }
     const xs = E.flatMap(e => stick ? [e[0], e[2]] : [e[0] * T, e[0] * T + T]), ys = E.flatMap(e => stick ? [e[1], e[3]] : [e[1] * T, e[1] * T + T]); const mx = Math.min(...xs), my = Math.min(...ys); H = Math.max(H, Math.max(...ys) - my); return { E, n, lab, mx, my, w: Math.max(...xs) - mx, h: Math.max(...ys) - my }; });
   F.forEach(g => { const dx = x0 - g.mx, dy = 6 + H - g.h - g.my;
-    g.E.forEach(e => { const on = neu && g.n > 1 && e[e.length - 1] === g.n;
+    g.E.forEach((e, ei) => { const on = neu === 'term' ? !h7fest(f, ei, g.E.length) : neu && g.n > 1 && e[e.length - 1] === g.n;
       if (stick) { const [a, b, c, d] = e, l = Math.hypot(c - a, d - b), u = (c - a) / l * 3, v = (d - b) / l * 3; h += `<line x1="${rd(a + u + dx, 1)}" y1="${rd(b + v + dy, 1)}" x2="${rd(c - u + dx, 1)}" y2="${rd(d - v + dy, 1)}" stroke="${on ? '#ea7a3d' : '#2c4a7c'}" stroke-width="3.4" stroke-linecap="round"/>`; }
       else h += `<rect x="${e[0] * T + dx + 0.5}" y="${e[1] * T + dy + 0.5}" width="${T - 1}" height="${T - 1}" rx="2" fill="${on ? '#f2b48a' : '#c9d6ea'}" stroke="${on ? '#c2410c' : '#2c4a7c'}" stroke-width="1.2"/>`; });
     h += `<text x="${x0}" y="${H + 26}" class="vlab">${g.lab}</text>`; x0 += Math.max(g.w, 44) + 34; });
@@ -3655,6 +3657,362 @@ function g_h7_bauen_open() { // F: eigene Figurenfolge erfinden
   return openQ({ prompt: `Erfinde eine eigene Figurenfolge aus Hölzchen. Zeichne sie zuerst auf Papier. Figur 1 soll 5 bis 8 Hölzchen haben, und es sollen immer 3 bis 6 dazukommen. Eine deiner Figuren soll genau ${V} Hölzchen haben.`, html: `<div class="ansline"><span class="pre">Figur 1 hat</span>${IN('a', 's')}<span class="pre">Hölzchen, immer</span>${IN('d', 's')}<span class="pre">dazu.</span></div><div class="ansline"><span class="pre">Figur Nr.</span>${IN('n', 's')}<span class="pre">hat genau ${V} Hölzchen.</span></div>`,
     check: o => { if (!allInt(o, ['a', 'd', 'n']) || o.n < 1) return 'Gib ganze Zahlen ein.'; if (o.a < 5 || o.a > 8) return 'Figur 1 soll 5 bis 8 Hölzchen haben.'; if (o.d < 3 || o.d > 6) return 'Es sollen immer 3 bis 6 Hölzchen dazukommen.'; const v = o.a + (o.n - 1) * o.d; return v === V ? true : `Deine Figur ${o.n} hätte ${v} Hölzchen.`; },
     qt: `Eigene Figurenfolge mit ${V} Hölzchen`, at: `z. B. Figur 1 hat ${a0}, immer ${d0} dazu, Figur ${n0} hat ${V}`, way: `Wähle Figur 1 und rechne ${V} minus diese Zahl. Suche dann einen Zuwachs von 3 bis 6, der genau aufgeht. Beispiel: ${V} − ${a0} = ${V - a0} und ${V - a0} : ${d0} = ${n0 - 1} Schritte, also Figur ${n0}.`, hint: `Wähle zuerst Figur 1. Wie viele Hölzchen fehlen dann noch bis ${V}?`, xg: 'g_h7_bauen' });
+}
+// ---------- LU H Thema 3: Linear wachsende Figurenfolgen beschreiben (H3) ----------
+// Term a · n + b: a = Zuwachs (orange), b = feste Zahl (blau). Gleiche Wörter und Farben wie in der Theorie.
+const h7T = (a, b) => `${a} · n${b > 0 ? ' + ' + b : b < 0 ? ' − ' + -b : ''}`;
+const h7E = (a, b, N) => `${a} · ${N}${b > 0 ? ' + ' + b : b < 0 ? ' − ' + -b : ''} = ${a * N + b}`; // eingesetzt und ausgerechnet
+const H7PLUS = H7BAU.filter(f => f.b > 0);
+const h7farbe = f => h7bild(f, 'term') + `<div class="small muted" style="margin:-6px 0 12px">Orange: wird bei jeder Figur mehr. Blau: bleibt immer gleich.</div>`;
+// Typische Fehler beim Einsetzen von N in a · n + b
+const h7eErr = (a, b, N) => [{ v: a * N, why: `Bis dahin stimmt es: ${a} · ${N} = ${a * N}. Es fehlt noch der Teil «${b > 0 ? '+ ' + b : '− ' + -b}».` }, { v: a * (N + b), why: 'Zuerst mal, dann plus oder minus: Punkt vor Strich.' }, { v: a + N + b, why: `${a} · n heisst ${a} mal n. Du hast plus gerechnet.` }, { v: Number(`${a}${N}`) + b, why: `${a} · n heisst ${a} mal ${N}, nicht ${a}${N}.` }, { v: a * (N - 1) + b, why: `Das ist Figur ${N - 1}. Setze für n die Zahl ${N} ein.` }].filter(e => e.v !== a * N + b);
+function g_h7_lin() { return g_h7_lin_wert(); }
+function g_h7_lin_wert() { // G: Zahl für n einsetzen
+  const f = pick(H7PLUS), k = rint(4, 6), N = pick([10, 10, 20, 100]), { a, b, it } = f;
+  PE(null, [h7eErr(a, b, k), h7eErr(a, b, N)]);
+  return Q({ type: 'nums', felder: [`Die Zahl bei Figur ${k}`, `Die Zahl bei Figur ${N}`], tip: [k, N].map(n => `Setze für n die Zahl ${n} ein. Rechne zuerst ${a} · ${n}, dann plus ${b}.`), prompt: `Der Term ${h7T(a, b)} sagt, wie viele ${it} Figur n hat. Wie viele ${it} haben Figur ${k} und Figur ${N}?`,
+    html: h7farbe(f) + `<div class="ansline"><span class="pre">Figur ${k}</span>${IN('0', 's')}<span class="pre">Figur ${N}</span>${IN('1', 's')}</div>`, ans: { vs: [a * k + b, a * N + b] }, qt: `${f.name}: ${h7T(a, b)}, Figur ${k} und ${N}`, at: `Figur ${k}: ${a * k + b}, Figur ${N}: ${a * N + b}`,
+    way: `Figur ${k}: ${h7E(a, b, k)}. Figur ${N}: ${h7E(a, b, N)}.`, hint: 'n ist die Nummer der Figur. Setze die Nummer für n ein und rechne aus.', h2: `So geht es bei Figur 3: ${h7E(a, b, 3)}.`, xg: 'g_h7_lin' });
+}
+function g_h7_lin_teile() { // G: Term lesen wie einen Bauplan
+  const a = rint(2, 9); let b = rint(1, 9); if (b === a) b = a + 1;
+  PE(null, [[{ v: b, why: `${b} ist die feste Zahl. Sie steht nicht beim n.` }, { v: a + b, why: 'Das ist die ganze Figur 1. Gefragt ist nur, was neu dazukommt.' }], [{ v: a, why: `${a} steht beim n. Das ist der Teil, der wächst.` }, { v: a + b, why: 'Das ist die ganze Figur 1. Ein Teil davon wächst.' }], [{ v: a, why: `Das ist nur der Teil mit n. Es kommen noch ${b} dazu.` }, { v: b, why: `Das ist nur der feste Teil. Rechne auch ${a} · 1.` }]]);
+  return Q({ type: 'nums', felder: ['Die Zahl bei «dazu»', 'Die feste Zahl', 'Die Zahl bei Figur 1'], tip: ['Schau, welche Zahl beim n steht.', 'Schau, welche Zahl ohne n steht.', `Setze für n die Zahl 1 ein: ${a} · 1 + ${b}.`], prompt: `Der Term ${h7T(a, b)} ist der Bauplan einer Figurenfolge. Was verrät er dir?`,
+    html: `<div class="ansline"><span class="pre">Bei jeder Figur kommen</span>${IN('0', 's')}<span class="pre">Plättchen dazu.</span></div><div class="ansline"><span class="pre">Fest bleiben</span>${IN('1', 's')}<span class="pre">Plättchen.</span></div><div class="ansline"><span class="pre">Figur 1 hat</span>${IN('2', 's')}<span class="pre">Plättchen.</span></div>`,
+    ans: { vs: [a, b, a + b] }, qt: `Bauplan ${h7T(a, b)}`, at: `${a} kommen dazu, ${b} sind fest, Figur 1 hat ${a + b}`, way: `Die Zahl beim n sagt, wie viele dazukommen: ${a}. Die Zahl ohne n bleibt fest: ${b}. Figur 1: ${h7E(a, b, 1)}.`, hint: 'Die Zahl beim n wird bei jeder Figur einmal mehr gezählt. Die andere Zahl bleibt gleich.', h2: 'Ein Beispiel: Bei 10 · n + 7 kommen immer 10 dazu, und 7 bleiben fest.', xg: 'g_h7_lin' });
+}
+function g_h7_lin_term() { // G: Term zu einem Bild zusammensetzen
+  const f = pick(H7PLUS), { a, b, it } = f, s = a + b;
+  PE(null, [[{ v: s, why: 'So viele hat die ganze Figur 1. Vor das n gehört nur, was dazukommt.' }, { v: b, why: 'Das ist der blaue Teil. Vor das n gehört, was wächst.' }, { v: 2 * a, why: 'So viele sind bei Figur 2 orange. Gefragt ist, was von Figur zu Figur dazukommt.' }].filter(e => e.v !== a), [{ v: s, why: `Das ist die ganze Figur 1. Darin stecken schon ${a} orange ${it}.` }, { v: a, why: 'Das ist der orange Teil. Gefragt ist der feste, blaue Teil.' }].filter(e => e.v !== b)]);
+  return Q({ type: 'nums', felder: ['Die Zahl vor dem n', 'Die feste Zahl'], tip: ['Zähle Figur 1 und Figur 2. Der Unterschied gehört vor das n.', `Zähle bei Figur 1 nur die blauen ${it}.`], prompt: `Wie heisst der Term für die Anzahl ${it} von Figur n?`, html: h7farbe(f) + M(`${IN('0', 's')} · n + ${IN('1', 's')}`),
+    ans: { vs: [a, b] }, qt: `${f.name}: Term finden`, at: h7T(a, b), way: `Es kommen immer ${a} dazu, das gibt ${a} · n. Fest bleiben ${b}. Der Term heisst ${h7T(a, b)}. Kontrolle mit Figur 1: ${h7E(a, b, 1)}.`, hint: 'Vor das n gehört, was bei jeder Figur dazukommt. Danach kommt, was immer gleich bleibt.', h2: `Figur 1, 2 und 3 haben ${[1, 2, 3].map(n => h7n(f, n)).join(', ')} ${it}. Der blaue Teil ist überall gleich.`, xg: 'g_h7_lin' });
+}
+function g_h7_lin_zuordnen() { // G: Zahlenfolge und Term verbinden
+  const a = rint(2, 5), b = rint(1, 5), c = a + rint(1, 3), P = [[a, b], [c, b], [a, b + rint(1, 3)]], D = [c, b + 4];
+  const q = matchQ('Welcher Term gehört zu welcher Folge?', P.map(([x, y]) => [h7list(x + y, x), h7T(x, y)]), P.map(([x, y]) => `${h7list(x + y, x)} Es kommen immer ${x} dazu, also ${x} · n. Figur 1 hat ${x + y}, darum ${h7T(x, y)}.`).join(' '), 'Schau zuerst, wie viel dazukommt. Diese Zahl steht beim n.', [h7T(...D)]);
+  if (!q) return null; q.html = q.html.replace(/<span class="marr">=<\/span>/g, '<span class="marr">→</span>');
+  const Z = Object.fromEntries([...P, D].map(z => [h7T(...z), z]));
+  q.mwhy = (r, w) => { const [x, y] = Z[r], [u, v] = Z[w]; return x !== u ? `In deinem Term kommen immer ${u} dazu. Schau nach, wie viel in der Folge dazukommt.` : `Das Wachsen passt. Setze n = 1 ein: ${h7E(u, v, 1)}. Die Folge beginnt aber mit ${x + y}.`; };
+  q.at = q.ans.vs.map((v, i) => `${i + 1}. ${q.labels[v]}`).join('; '); q.h2 = `Setze in jeden Term n = 1 ein. Dann siehst du, mit welcher Zahl die Folge beginnt. Beispiel: ${h7E(...D, 1)}.`; q.xg = 'g_h7_lin'; return q;
+}
+function g_h7_lin_tabelle() { // E: Term aus einer Tabelle, auch mit Minus
+  const a = rint(3, 9), m = chance(0.45), b = m ? -rint(1, a - 1) : rint(1, 12), N = pick([20, 30, 50, 100]), s = a + b;
+  PE(null, [[{ v: s, why: 'Das ist Figur 1. Vor das n gehört, was von Figur zu Figur dazukommt.' }].filter(e => e.v !== a), [{ v: s, why: `Das ist die ganze Figur 1. Vergleiche sie mit ${a} · 1.` }].filter(e => e.v !== Math.abs(b)), [...h7eErr(a, b, N), { v: s + N * a, why: 'Das ist ein Schritt zu viel. Setze die Nummer in deinen Term ein.' }]]);
+  return Q({ type: 'nums', felder: ['Die Zahl vor dem n', 'Die feste Zahl', `Die Zahl bei Figur ${N}`], tip: ['Bilde den Unterschied zwischen zwei Zahlen, die nebeneinander stehen.', `Setze n = 1 ein: ${a} · 1 = ${a}. Figur 1 hat aber ${s}. Wie gross ist der Unterschied?`, `Setze n = ${N} in deinen Term ein. Rechne zuerst mal, dann ${m ? 'minus' : 'plus'}.`],
+    prompt: `Finde den Term zur Tabelle. Berechne damit Figur ${N}.`, html: HTABLE([['Figur n', 1, 2, 3, 4], ['Plättchen', ...[1, 2, 3, 4].map(n => a * n + b)]]) + M(`${IN('0', 's')} · n ${m ? '−' : '+'} ${IN('1', 's')}`) + `<div class="ansline"><span class="pre">Figur ${N}:</span>${IN('2', 's')}<span class="pre">Plättchen</span></div>`,
+    ans: { vs: [a, Math.abs(b), a * N + b] }, qt: `Term zu ${h7list(s, a)} Figur ${N}`, at: `${h7T(a, b)}, Figur ${N}: ${a * N + b}`, way: `Es kommen immer ${a} dazu, also ${a} · n. Für n = 1 gibt das ${a}, Figur 1 hat aber ${s}. Darum ${m ? 'minus ' + -b : 'plus ' + b}: ${h7T(a, b)}. Figur ${N}: ${h7E(a, b, N)}.`,
+    hint: 'Wie viel kommt immer dazu? Prüfe dann mit Figur 1, was noch fehlt oder zu viel ist.', h2: `Vergleiche Figur 1 und Figur 2: ${a + s} − ${s}. Das gehört vor das n.`, xg: 'g_h7_lin' });
+}
+function g_h7_lin_gross() { // E: grosse Figur mit dem Term berechnen
+  const a = rint(3, 9), b = chance(0.5) ? -rint(1, a - 1) : rint(2, 12), N = pick([12, 15, 20, 25, 40, 50]);
+  PE(shuffle(h7eErr(a, b, N).filter(e => e.v > 0 && e.v !== a + N + b)));
+  const q = numQ(`Eine Figurenfolge hat den Term ${h7T(a, b)}. Wie viele Plättchen hat Figur ${N}?`, ANS(`Figur ${N}:`, 'Plättchen', 'a', 's'), a * N + b, `${a * N + b} Plättchen`, `Setze ${N} für n ein. ${h7E(a, b, N)}.`, `Setze ${N} für n ein. Was rechnest du zuerst?`, 0, `${h7T(a, b)}, Figur ${N}`);
+  q.tip = `Setze ${N} für n ein. Rechne zuerst ${a} · ${N}, dann ${b < 0 ? 'minus ' + -b : 'plus ' + b}.`; q.xg = 'g_h7_lin'; return q;
+}
+function g_h7_lin_rueck() { // E: von der Anzahl zur Nummer der Figur
+  const a = rint(3, 9), b = chance(0.4) ? -rint(1, a - 1) : rint(1, 12), n = rint(6, 25), V = a * n + b, op = b < 0 ? `+ ${-b}` : `− ${b}`;
+  PE(shuffle([{ v: V - b, why: `So viele Plättchen gehören zum Teil ${a} · n. Teile noch durch ${a}.` }, { v: a * V + b, why: `${V} ist schon die Anzahl Plättchen. Gesucht ist die Nummer der Figur.` }, { v: n + 1, why: `Mache die Probe: ${h7E(a, b, n + 1)}. Das ist zu viel.` }, { v: n - 1, why: `Mache die Probe: ${h7E(a, b, n - 1)}. Das ist zu wenig.` }].filter(e => e.v !== n)));
+  const q = numQ(`Eine Figurenfolge hat den Term ${h7T(a, b)}. Welche Figur hat genau ${V} Plättchen?`, ANS('Figur Nr.', '', 'a', 's'), n, `Figur ${n}`, `Rechne rückwärts: ${V} ${op} = ${V - b}. Dann ${V - b} : ${a} = ${n}. Kontrolle: ${h7E(a, b, n)}.`, 'Rechne rückwärts. Was wurde zuletzt gerechnet? Mache das zuerst rückgängig.', 0, `${h7T(a, b)} = ${V}`);
+  q.tip = `Mache die Probe: Setze deine Zahl für n in ${h7T(a, b)} ein. Kommst du auf ${V}?`; q.h2 = `Zuletzt wurde ${b < 0 ? 'minus ' + -b : 'plus ' + b} gerechnet. Rückwärts heisst das: ${V} ${op}.`; q.xg = 'g_h7_lin'; return q;
+}
+function g_h7_lin_passt() { // E: den passenden Term erkennen
+  const f = pick(H7BAU), { a, b, it } = f, s = a + b, r = h7T(a, b), O = [[`n + ${a}`, n => n + a], [`${s} · n`, n => s * n], [h7T(a, s), n => a * n + s]].filter(o => o[0] !== r);
+  const warum = g => { const n = [1, 2, 3].find(i => g(i) !== h7n(f, i)); return n === 1 ? `Teste mit Figur 1: Der Term ergibt ${g(1)}. Figur 1 hat aber ${s}.` : `Bei Figur 1 passt es. Teste mit Figur ${n}: Der Term ergibt ${g(n)}. Figur ${n} hat aber ${h7n(f, n)}.`; };
+  return Q({ type: 'choice', optWhy: Object.fromEntries(O.map(([t, g]) => [t, warum(g)])), prompt: `Welcher Term passt zu allen Figuren dieser Folge?`, html: h7bild(f, false), options: shuffle([r, ...O.map(o => o[0])]), ans: { v: r }, qt: `${f.name}: passender Term`, at: r,
+    way: `Figur 1, 2 und 3 haben ${[1, 2, 3].map(n => h7n(f, n)).join(', ')} ${it}. Es kommen immer ${a} dazu, also ${a} · n. Kontrolle: ${h7E(a, b, 1)} und ${h7E(a, b, 2)}.`, hint: 'Teste jeden Term mit Figur 1 und mit Figur 2. Erst wenn beide stimmen, kann er passen.', h2: `Figur 1 hat ${s} und Figur 2 hat ${h7n(f, 2)} ${it}. Setze n = 1 und n = 2 in jeden Term ein.`, xg: 'g_h7_lin' });
+}
+function g_h7_lin_sicht() { // E: verschiedene Zählweisen, gleiche Folge
+  const f = pick(H7BAU.slice(0, 4)), { a, b } = f, s = a + b, form = ['Dreiecke', 'Quadrate', 'Häuser', 'Waben'][H7BAU.indexOf(f)], [x, y, z] = shuffle(PEERS);
+  const T = [[`${x}: «Ich beginne mit Figur 1. Dann lege ich bei jedem Schritt ${a} dazu.»`, `${s} + ${a} · (n − 1)`], [`${y}: «Ich lege zuerst 1 Hölzchen. Dann lege ich n-mal ${a} dazu.»`, `1 + ${a} · n`], [`${z}: «Ich zähle n ganze ${form}. Die doppelt gezählten Hölzchen nehme ich weg.»`, `${s} · n − (n − 1)`]];
+  const q = matchQ('Drei Jugendliche zählen die gleichen Figuren. Welcher Term gehört zu wem?', T.map(([t, w]) => [t, w]), `Alle drei Terme sind gleichwertig. Für n = 3 geben alle ${h7n(f, 3)}: ${s} + ${a} · 2, 1 + ${a} · 3 und ${s} · 3 − 2.`, 'Lies genau, womit jemand beginnt. Das findest du im Term wieder.', [`${s} · n + 1`]);
+  if (!q) return null; q.html = h7bild(f, false) + q.html.replace(/<span class="marr">=<\/span>/g, '<span class="marr">→</span>');
+  const W = { [T[0][1]]: `Hier beginnt man mit der ganzen Figur 1, also mit ${s}. Danach sind es noch n − 1 Schritte.`, [T[1][1]]: 'Hier beginnt man mit nur 1 Hölzchen. Danach kommt n-mal gleich viel dazu.', [T[2][1]]: `Eine ganze Form hat ${s} Hölzchen. Am Schluss wird etwas weggenommen, also braucht es ein Minus.` };
+  q.mwhy = r => W[r]; q.qt = `${f.name}: Zählweisen`; q.at = q.ans.vs.map((v, i) => `${i + 1}. ${q.labels[v]}`).join('; '); q.h2 = `Eine einzelne Form hat ${s} Hölzchen. Zwei Formen nebeneinander teilen sich 1 Hölzchen.`; q.xg = 'g_h7_lin'; return q;
+}
+function g_h7_lin_gleich() { // E: gleichwertige Terme
+  const a = rint(2, 9), b = rint(1, 9), s = a + b, [x, y] = shuffle(PEERS);
+  PE([{ v: s, why: `${s} ist Figur 1. Bei ${y} steckt in ${a} · n schon ein Teil davon.` }, { v: s + a, why: `Setze n = 1 ein: ${x} erhält ${s}. Erhält ${y} mit deiner Zahl auch ${s}?` }, { v: a, why: `${a} ist der Zuwachs. Gesucht ist die feste Zahl.` }].filter(e => e.v !== b));
+  const q = numQ(`${x} und ${y} haben für die gleiche Figurenfolge zwei verschiedene Terme. Beide sind richtig. Welche Zahl fehlt bei ${y}?`, `<div class="ansline"><span class="pre">${x}:</span><span class="pre">${s} + ${a} · (n − 1)</span></div><div class="ansline"><span class="pre">${y}:</span><span class="pre">${a} · n +</span>${IN('a', 's')}</div>`, b, `${a} · n + ${b}`, `Setze n = 1 ein. Bei ${x} gibt es ${s} + ${a} · 0 = ${s}. Bei ${y} muss auch ${s} herauskommen: ${a} · 1 + ${b} = ${s}. Kontrolle mit n = 2: ${s} + ${a} = ${s + a} und ${h7E(a, b, 2)}.`, 'Setze in beide Terme die gleiche Zahl für n ein. Es muss das Gleiche herauskommen.', 0, `Gleichwertig: ${s} + ${a} · (n − 1)`);
+  q.tip = 'Teste deine Zahl: Setze in beide Terme n = 1 ein. Kommt das Gleiche heraus?'; q.h2 = `Setze n = 1 ein. Bei ${x} gibt es ${s} + ${a} · 0 = ${s}.`; q.xg = 'g_h7_lin'; return q;
+}
+function g_h7_lin_zwei() { // F: Term aus zwei Figuren
+  const a = rint(3, 9), b = chance(0.4) ? -rint(1, a - 1) : rint(1, 15), i = rint(3, 5), j = i + rint(3, 6), x = a * i + b, y = a * j + b, m = b < 0;
+  PE(null, [[{ v: y - x, why: `So viel kommt in ${j - i} Schritten dazu. Gefragt ist ein Schritt.` }], [{ v: x, why: `Das ist die ganze Figur ${i}. Ein Teil davon ist ${a} · ${i}.` }, { v: a + b, why: 'Das ist Figur 1. Geh noch einen Schritt zurück.' }].filter(e => e.v !== Math.abs(b))]);
+  return Q({ type: 'nums', felder: ['Die Zahl vor dem n', 'Die feste Zahl'], tip: [`Von Figur ${i} bis Figur ${j} sind es ${j - i} Schritte. Teile den Unterschied gleichmässig auf.`, `Mache die Probe mit Figur ${i}: Kommst du mit deinem Term auf ${x}?`], prompt: `Eine Figurenfolge wächst linear. Figur ${i} hat ${x} Plättchen, Figur ${j} hat ${y} Plättchen. Wie heisst der Term für Figur n?`, html: M(`${IN('0', 's')} · n ${m ? '−' : '+'} ${IN('1', 's')}`),
+    ans: { vs: [a, Math.abs(b)] }, qt: `Term aus Figur ${i} = ${x} und Figur ${j} = ${y}`, at: h7T(a, b), way: `Von Figur ${i} bis Figur ${j} sind es ${j - i} Schritte und ${y} − ${x} = ${y - x} Plättchen. Pro Schritt: ${y - x} : ${j - i} = ${a}. Figur ${i}: ${a} · ${i} = ${a * i}, es sollen ${x} sein. Der Term heisst ${h7T(a, b)}.`, hint: 'Linear heisst: Es kommt immer gleich viel dazu. Wie viele Schritte liegen zwischen den beiden Figuren?', h2: `Von Figur ${i} bis Figur ${j} kommen ${y} − ${x} = ${y - x} Plättchen dazu.`, xg: 'g_h7_lin' });
+}
+function g_h7_lin_mehr() { // F: zwei Terme vergleichen
+  const c = rint(2, 5), k = rint(2, 4), a = c + k, d = rint(8, 25), b = rint(1, 5), n = rint(Math.ceil((d - b) / k) + 2, 22), D = k * n + b - d;
+  PE([{ v: n - (d - b) / k, why: 'Du hast vergessen, dass Folge B am Anfang einen Vorsprung hat.' }, { v: D, why: 'Das ist der Unterschied in Plättchen. Gesucht ist die Nummer der Figur.' }, { v: D + d - b, why: `So viel muss Folge A aufholen und überholen. Pro Figur sind es ${k}.` }].filter(e => e.v !== n && isInt(e.v)));
+  const q = numQ(`Folge A hat den Term ${h7T(a, b)}. Folge B hat den Term ${h7T(c, d)}. Bei welcher Figur hat Folge A genau ${D} Plättchen mehr als Folge B?`, ANS('Figur Nr.', '', 'a', 's'), n, `Figur ${n}`, `Folge A wächst pro Figur um ${a} − ${c} = ${k} mehr. Bei den festen Zahlen hat B ${d} − ${b} = ${d - b} mehr. A muss also ${D} + ${d - b} = ${D + d - b} gutmachen: ${D + d - b} : ${k} = ${n}. Kontrolle: A hat ${a * n + b}, B hat ${c * n + d}.`, 'Um wie viel wächst Folge A pro Figur mehr als Folge B? Und wie gross ist der Vorsprung von B am Anfang?', 0, `A ${h7T(a, b)}, B ${h7T(c, d)}, Unterschied ${D}`);
+  q.tip = `Mache die Probe: Berechne beide Folgen für deine Figur. Hat A genau ${D} mehr?`; q.h2 = `Folge A wächst pro Figur um ${a}, Folge B um ${c}. Die festen Zahlen sind ${b} und ${d}.`; q.xg = 'g_h7_lin'; return q;
+}
+function g_h7_lin_paar() { // F: zwei Figuren hintereinander
+  const a = rint(3, 9), b = rint(1, 12), n = rint(6, 20), T = a * n + b + a * (n + 1) + b;
+  PE([{ v: n + 1, why: 'Das ist die grössere der beiden Figuren. Gefragt ist die kleinere.' }, { v: a * n + b, why: 'So viele Plättchen hat die kleinere Figur. Gefragt ist ihre Nummer.' }]);
+  const q = numQ(`Eine Figurenfolge hat den Term ${h7T(a, b)}. Zwei Figuren, die direkt aufeinanderfolgen, haben zusammen ${T} Plättchen. Welche Nummer hat die kleinere der beiden?`, ANS('Figur Nr.', '', 'a', 's'), n, `Figur ${n}`, `Die grössere Figur hat ${a} mehr. ${T} − ${a} = ${T - a}, geteilt durch 2 gibt ${a * n + b}. So viele hat die kleinere Figur. Rückwärts: ${a * n + b} − ${b} = ${a * n} und ${a * n} : ${a} = ${n}. Kontrolle: ${a * n + b} + ${a * n + a + b} = ${T}.`, 'Um wie viel ist die zweite Figur grösser als die erste? Nimm diesen Teil zuerst weg.', 0, `${h7T(a, b)}: Paar mit ${T}`);
+  q.tip = `Mache die Probe: Berechne deine Figur und die nächste. Geben beide zusammen ${T}?`; q.h2 = `Die grössere Figur hat ${a} Plättchen mehr als die kleinere.`; q.xg = 'g_h7_lin'; return q;
+}
+function g_h7_lin_tf() { // F: Aussagen über Terme beurteilen
+  const a = rint(2, 6), b = rint(1, 6), N = pick([5, 6, 8, 10]), y1 = chance(0.5), k = rint(2, 4), y3 = chance(0.5), m = rint(8, 20), V = a * m + b + (y3 ? 0 : 1), y5 = chance(0.5), c = a + rint(1, 3), d = b + rint(8, 20);
+  const L = [
+    [`Die Terme ${k} · (n + ${b}) und ${k} · n + ${y1 ? k * b : b} beschreiben die gleiche Folge.`, y1, y1 ? `${k} · (n + ${b}) heisst: ${k}-mal n und ${k}-mal ${b}. Das gibt ${k} · n + ${k * b}.` : `Gegenbeispiel n = 1: ${k} · ${1 + b} = ${k * (1 + b)}, aber ${k} · 1 + ${b} = ${k + b}.`],
+    [`Figur ${2 * N} der Folge ${h7T(a, b)} hat doppelt so viele Plättchen wie Figur ${N}.`, false, `Figur ${N} hat ${a * N + b}, Figur ${2 * N} hat ${a * 2 * N + b}. Das Doppelte wäre ${2 * (a * N + b)}. Die feste Zahl ${b} wird nicht verdoppelt.`],
+    [`In der Folge ${h7T(a, b)} gibt es eine Figur mit genau ${V} Plättchen.`, y3, y3 ? `${V} − ${b} = ${a * m} und ${a * m} : ${a} = ${m}. Es ist Figur ${m}.` : `${V} − ${b} = ${V - b} ist nicht durch ${a} teilbar.`],
+    [`Die Folge ${h7T(a, d)} hat bei jeder Figur mehr Plättchen als die Folge ${h7T(c, b)}.`, false, `Am Anfang schon, aber die zweite Folge wächst schneller. Gegenbeispiel Figur 100: ${a * 100 + d} und ${c * 100 + b}.`],
+    [`Verändert man in ${h7T(a, b)} nur die feste Zahl, kommt trotzdem bei jeder Figur gleich viel dazu wie vorher.`, true, `Der Zuwachs steht beim n. Er bleibt ${a}, egal wie gross die feste Zahl ist.`],
+    [`Von Figur 7 zu Figur ${7 + k} kommen in der Folge ${h7T(a, b)} genau ${y5 ? k * a : k * a + b} Plättchen dazu.`, y5, `Es sind ${k} Schritte zu ${a}: ${k} · ${a} = ${k * a}. Die feste Zahl kommt nicht nochmals dazu.`],
+  ], i = rint(0, L.length - 1), q = tfx(...L[i], 'g_h7_lin');
+  q.tfk = 'lin' + i; return q;
+}
+function g_h7_lin_open() { // F: zwei eigene Terme erfinden
+  const a0 = rint(3, 6), b0 = rint(2, 9), N = rint(6, 12), T = a0 * N + b0;
+  return openQ({ prompt: `Erfinde zwei verschiedene Figurenfolgen. Bei beiden soll Figur ${N} genau ${T} Plättchen haben. Bei beiden sollen immer mindestens 2 dazukommen.`, html: `<div class="ansline"><span class="pre">Folge 1:</span>${IN('a', 's')}<span class="pre">· n +</span>${IN('b', 's')}</div><div class="ansline"><span class="pre">Folge 2:</span>${IN('c', 's')}<span class="pre">· n +</span>${IN('d', 's')}</div>`,
+    check: o => { if (!allInt(o, ['a', 'b', 'c', 'd'])) return 'Gib ganze Zahlen ein.'; if (o.a < 2 || o.c < 2) return 'Es sollen immer mindestens 2 dazukommen.'; if (o.b < 0 || o.d < 0) return 'Die feste Zahl darf nicht kleiner als 0 sein.'; if (o.a * N + o.b !== T) return `Bei Folge 1 hätte Figur ${N} ${o.a * N + o.b} Plättchen.`; if (o.c * N + o.d !== T) return `Bei Folge 2 hätte Figur ${N} ${o.c * N + o.d} Plättchen.`; return o.a === o.c ? 'Die beiden Folgen sind gleich. Verändere die Zahl vor dem n.' : true; },
+    qt: `Zwei Terme, Figur ${N} = ${T}`, at: `z. B. ${h7T(a0, b0)} und ${h7T(a0 - 1, b0 + N)}`, way: `Wähle die Zahl vor dem n, zum Beispiel ${a0}. ${a0} · ${N} = ${a0 * N}, es fehlen noch ${b0}. Nimmst du vor dem n eine 1 weniger, muss die feste Zahl um ${N} grösser werden.`, hint: `Wähle zuerst die Zahl vor dem n. Rechne sie mal ${N}. Wie viel fehlt noch bis ${T}?`, h2: `Probiere es mit 2 · n. Bei Figur ${N} gibt das ${2 * N}. Wie viel fehlt noch bis ${T}?`, xg: 'g_h7_lin' });
+}
+// ---------- LU H Thema 4: Quadratisch wachsende Figurenfolgen untersuchen (H4) ----------
+// v(n) = Anzahl Plättchen, t = Term, r = [Reihen, Plättchen pro Reihe] bei Rechtecken. el(n) wie bei H7BAU: letzter Wert = neu ab dieser Figur
+const h7gitter = (w, h, tag) => { const o = []; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) o.push([x, y, Math.max(1, tag(x, y))]); return o; };
+const H7QU = [
+  { name: 'Quadrat', t: 'n²', v: n => n * n, r: n => [n, n], el: n => h7gitter(n, n, (x, y) => Math.max(x, y) + 1) },
+  { name: 'Quadrat mit 1 Zusatz', t: 'n² + 1', v: n => n * n + 1, el: n => [[-1, 0, 1], ...h7gitter(n, n, (x, y) => Math.max(x, y) + 1)] },
+  { name: 'Quadrat mit 2 Zusätzen', t: 'n² + 2', v: n => n * n + 2, el: n => [[-1, 0, 1], [0, -1, 1], ...h7gitter(n, n, (x, y) => Math.max(x, y) + 1)] },
+  { name: 'Rechteck', t: 'n · (n + 1)', v: n => n * (n + 1), r: n => [n, n + 1], el: n => h7gitter(n + 1, n, (x, y) => Math.max(x, y + 1)) },
+  { name: 'Breites Rechteck', t: 'n · (n + 2)', v: n => n * (n + 2), r: n => [n, n + 2], el: n => h7gitter(n + 2, n, (x, y) => Math.max(x - 1, y + 1)) },
+  { name: 'Grosses Quadrat', t: '(n + 1)²', v: n => (n + 1) * (n + 1), r: n => [n + 1, n + 1], el: n => h7gitter(n + 1, n + 1, (x, y) => Math.max(x, y)) },
+  { name: 'Treppe', t: 'n · (n + 1) : 2', v: n => n * (n + 1) / 2, el: n => h7gitter(n, n, (x, y) => y + 1).filter(([x, y]) => x <= y) },
+].map(f => ({ ...f, it: 'Plättchen' }));
+const h7qu = name => H7QU.find(f => f.name === name);
+const h7plus = L => L.slice(1).map((v, i) => `+ ${v - L[i]}`).join(', '); // Zuwachs als Text
+const H7QT = c => c > 0 ? `n² + ${c}` : c < 0 ? `n² − ${-c}` : 'n²';
+function g_h7_qu() { return g_h7_qu_weiter(); }
+function g_h7_qu_weiter() { // G: weiterbauen, der Zuwachs wird grösser
+  const f = pick(H7QU.slice(0, 6)), L = [1, 2, 3, 4, 5].map(f.v), z = L[2] - L[1];
+  PE(null, [[{ v: L[2] + z, why: `Du hast wieder ${z} dazugezählt. Der orange Teil wird aber jedes Mal grösser.` }, { v: L[4], why: 'Das ist schon Figur 5. Geh einen Schritt zurück.' }, { v: L[3] - L[2], why: 'So viele kommen neu dazu. Gefragt ist die ganze Figur.' }], [{ v: L[3] + (L[3] - L[2]), why: 'Du hast gleich viel dazugezählt wie vorher. Es kommen wieder 2 mehr dazu.' }, { v: L[4] - L[3], why: 'So viele kommen neu dazu. Gefragt ist die ganze Figur.' }]]);
+  return Q({ type: 'nums', felder: ['Die Zahl bei Figur 4', 'Die Zahl bei Figur 5'], tip: ['Zähle die orangen Plättchen bei Figur 2 und Figur 3. Wie geht es weiter?', 'Der orange Teil wird jedes Mal um 2 grösser. Zähle ihn zu Figur 4 dazu.'], prompt: 'Baue die Figuren im Kopf oder auf Papier weiter. Wie viele Plättchen haben Figur 4 und Figur 5?',
+    html: h7bild(f, true) + `<div class="ansline"><span class="pre">Figur 4</span>${IN('0', 's')}<span class="pre">Figur 5</span>${IN('1', 's')}</div>`, ans: { vs: [L[3], L[4]] }, qt: `${f.name}: Figur 4 und 5`, at: `Figur 4: ${L[3]}, Figur 5: ${L[4]}`,
+    way: `Figur 1, 2 und 3 haben ${L.slice(0, 3).join(', ')} Plättchen. Der Zuwachs wird jedes Mal um 2 grösser: ${h7plus(L)}. So entsteht ${L.join(', ')}.`, hint: 'Orange ist, was neu dazukommt. Kommt immer gleich viel dazu?', h2: `Figur 1, 2 und 3 haben ${L.slice(0, 3).join(', ')} Plättchen. Der Zuwachs ist + ${L[1] - L[0]}, dann + ${z}.`, xg: 'g_h7_qu' });
+}
+function g_h7_qu_zahlen() { // G: Quadratzahlen ausrechnen
+  const Z = shuffle([3, 4, 5, 6, 7, 8, 9, 10, 11, 12]).slice(0, 3).sort((a, b) => a - b);
+  PE(null, Z.map(n => [{ v: 2 * n, why: `Du hast ${n} + ${n} gerechnet. Hier steht ${n} mal ${n}.` }, { v: n * (n - 1), why: `Das ist ${n - 1} · ${n}. Es fehlt noch einmal ${n}.` }, { v: n * (n + 1), why: `Das ist ${n + 1} · ${n}. Das ist einmal ${n} zu viel.` }]));
+  return Q({ type: 'nums', felder: Z.map(n => `Die Zahl bei Figur ${n}`), tip: Z.map(n => `Ein Quadrat mit ${n} Reihen und ${n} Plättchen pro Reihe: Rechne ${n} · ${n}.`), prompt: 'Figur n ist ein Quadrat und hat n · n Plättchen. Fülle die Tabelle aus.', html: h7bild(h7qu('Quadrat'), false) + HTABLE([['Figur n', ...Z], ['n · n', ...Z.map((n, i) => IN(String(i), 's'))]]),
+    ans: { vs: Z.map(n => n * n) }, qt: `Quadratzahlen ${Z.join(', ')}`, at: Z.map(n => n * n).join(', '), way: Z.map(n => `${n} · ${n} = ${n * n}.`).join(' '), hint: 'n ist die Nummer der Figur. Rechne die Nummer mal sich selbst.', h2: 'Ein Beispiel: Figur 2 hat 2 Reihen mit je 2 Plättchen. Das gibt 2 · 2 = 4.', xg: 'g_h7_qu' });
+}
+function g_h7_qu_zuwachs() { // G: Zuwachs beobachten und Folge fortsetzen
+  const c = rint(0, 9), e = chance(0.35) ? 1 : 0, L = [1, 2, 3, 4, 5].map(n => n * n + e * n + c), z = L[3] - L[2];
+  PE(null, [[{ v: z, why: 'Der Zuwachs bleibt nicht gleich. Er wird jedes Mal grösser.' }, { v: z + 1, why: 'Vergleiche nochmals: Der Zuwachs wird jedes Mal um 2 grösser, nicht um 1.' }, { v: L[4], why: 'Das ist schon die nächste Zahl der Folge. Hier gehört der Zuwachs hin.' }], [{ v: L[3] + z, why: `Du hast wieder ${z} dazugezählt. Nimm den neuen Zuwachs.` }]]);
+  return Q({ type: 'nums', felder: ['Der Zuwachs', 'Die nächste Zahl'], tip: [`Der Zuwachs war ${h7plus(L.slice(0, 4))}. Um wie viel wird er jedes Mal grösser?`, `Zähle den neuen Zuwachs zu ${L[3]} dazu.`], prompt: 'Wie geht die Folge weiter? Bestimme zuerst den nächsten Zuwachs.', html: M(`${L.slice(0, 4).join(', ')}, …`) + `<div class="ansline"><span class="pre">Zuwachs: ${h7plus(L.slice(0, 4))}, +</span>${IN('0', 's')}</div><div class="ansline"><span class="pre">Nächste Zahl:</span>${IN('1', 's')}</div>`,
+    ans: { vs: [z + 2, L[4]] }, qt: `Zuwachs von ${L.slice(0, 4).join(', ')}`, at: `Zuwachs ${z + 2}, nächste Zahl ${L[4]}`, way: `Der Zuwachs wird jedes Mal um 2 grösser: ${h7plus(L)}. ${L[3]} + ${z + 2} = ${L[4]}.`, hint: 'Vergleiche die Zahlen beim Zuwachs miteinander.', h2: `Von ${L[1] - L[0]} zu ${L[2] - L[1]} sind es 2 mehr. Von ${L[2] - L[1]} zu ${z} sind es auch 2 mehr.`, xg: 'g_h7_qu' });
+}
+function g_h7_qu_erkennen() { // G: lineare und nicht lineare Folgen unterscheiden
+  const c = rint(0, 6), s = [1, 2, 3, 4].map(n => n * n + c), r = s.join(', ') + ', …', D = shuffle([2, 3, 4, 5, 6, 7]).slice(0, 3), O = D.map((d, i) => [i === 0 ? h7list(s[0], d) : h7list(rint(1, 12), d), d]);
+  if (new Set([r, ...O.map(o => o[0])]).size < 4) return null;
+  return Q({ type: 'choice', optWhy: Object.fromEntries(O.map(([o, d]) => [o, `Prüfe jeden Schritt: Hier kommt immer ${d} dazu. Diese Folge wächst gleichmässig.`])), prompt: 'Bei welcher Folge wird der Zuwachs immer grösser?', html: '<div class="small muted" style="margin-bottom:10px">Zuwachs: So viel kommt von Zahl zu Zahl dazu.</div>', options: shuffle([r, ...O.map(o => o[0])]), ans: { v: r }, qt: `Zuwachs wird grösser: ${r} oder ${O.map(o => o[0]).join(' / ')}`, at: r,
+    way: `Bei ${s.join(', ')} ist der Zuwachs ${h7plus(s)}. Er wird immer grösser. Bei den anderen Folgen kommt immer gleich viel dazu.`, hint: 'Schreibe bei jeder Folge auf, wie viel von Zahl zu Zahl dazukommt.', h2: 'Prüfe mindestens drei Schritte. Ist es dreimal die gleiche Zahl, wächst die Folge gleichmässig.', xg: 'g_h7_qu' });
+}
+const h7quTerm = () => pick([() => { const c = rint(1, 9), m = chance(0.35); return { t: H7QT(m ? -c : c), v: n => n * n + (m ? -c : c), z: n => `${n} · ${n} ${m ? '−' : '+'} ${c}`, e: n => [{ v: n * n, why: `Bis dahin stimmt es: ${n} · ${n} = ${n * n}. Es fehlt noch «${m ? '−' : '+'} ${c}».` }, { v: 2 * n + (m ? -c : c), why: `n² heisst n · n, also ${n} · ${n}. Du hast ${n} · 2 gerechnet.` }, m ? null : { v: (n + c) * (n + c), why: `Nur ${n} wird mal sich selbst gerechnet. Erst danach kommt ${c} dazu.` }] }; },
+  () => { const k = rint(2, 4); return { t: `${k} · n²`, v: n => k * n * n, z: n => `${k} · ${n} · ${n}`, e: n => [{ v: k * n * k * n, why: `Nur n wird mal sich selbst gerechnet, die ${k} nicht: ${k} · ${n} · ${n}.` }, { v: k * n * 2, why: `n² heisst n · n, also ${n} · ${n}. Du hast ${n} · 2 gerechnet.` }, { v: n * n, why: `Das ist erst n². Rechne noch mal ${k}.` }] }; },
+  () => { const c = rint(1, 4); return { t: `n · (n + ${c})`, v: n => n * (n + c), z: n => `${n} · ${n + c}`, e: n => [{ v: n * n + c, why: `Die Klammer kommt zuerst: ${n} + ${c}. Erst dann rechnest du mal ${n}.` }, { v: n + n + c, why: `Vor der Klammer steht mal: ${n} mal ${n + c}.` }] }; }])();
+function g_h7_qu_wert() { // E: Zahl in einen Term mit n² einsetzen
+  const T = h7quTerm(), n = pick([5, 6, 7, 8, 9, 10, 11, 12, 20]), v = T.v(n);
+  PE(T.e(n).filter(e => e && e.v !== v && e.v > 0));
+  const q = numQ(`Eine Figurenfolge hat den Term ${T.t}. Wie viele Plättchen hat Figur ${n}?`, ANS(`Figur ${n}:`, 'Plättchen', 'a', 's'), v, `${v} Plättchen`, `Setze ${n} für n ein: ${T.z(n)} = ${v}.`, `n² heisst n · n. Setze ${n} für n ein.`, 0, `${T.t}, Figur ${n}`);
+  q.tip = `Schreibe die Rechnung zuerst auf: ${T.z(n)}. Rechne sie Schritt für Schritt.`; q.h2 = `So geht es bei Figur 3: ${T.z(3)} = ${T.v(3)}.`; q.xg = 'g_h7_qu'; return q;
+}
+function g_h7_qu_reihen() { // E: Reihen mal Plättchen pro Reihe
+  const f = pick(H7QU.filter(x => x.r && x.name !== 'Quadrat')), N = pick([6, 7, 8, 9, 10, 20]), [a, b] = f.r(N), [a3, b3] = f.r(3);
+  PE(null, [[{ v: N, why: 'Vergleiche mit Figur 3: Hat sie auch gleich viele Reihen wie ihre Nummer?' }].filter(e => e.v !== a), [{ v: N, why: `Zähle eine Reihe bei Figur 3: Es sind ${b3}, nicht 3.` }], [{ v: a + b, why: 'Du hast plus gerechnet. Es sind Reihen mal Plättchen pro Reihe.' }, { v: N * N, why: `Das wäre ein Quadrat mit ${N} mal ${N}. Schau die Form genau an.` }]]);
+  return Q({ type: 'nums', felder: ['Die Anzahl Reihen', 'Die Zahl pro Reihe', 'Das Ergebnis'], tip: [`Figur 3 hat ${a3} Reihen. Vergleiche das mit der Nummer 3.`, `Figur 3 hat ${b3} Plättchen in einer Reihe. Vergleiche das mit der Nummer 3.`, `Rechne ${a} · ${b}.`], prompt: `Stell dir Figur ${N} vor. Wie viele Reihen hat sie, und wie viele Plättchen liegen in einer Reihe?`, html: h7bild(f, false) + `<div class="ansline"><span class="pre">Figur ${N} hat</span>${IN('0', 's')}<span class="pre">Reihen mit je</span>${IN('1', 's')}<span class="pre">Plättchen.</span></div><div class="ansline"><span class="pre">Zusammen sind es</span>${IN('2', 's')}<span class="pre">Plättchen.</span></div>`,
+    ans: { vs: [a, b, a * b] }, qt: `${f.name}: Reihen von Figur ${N}`, at: `${a} Reihen mit je ${b}, zusammen ${a * b}`, way: `Figur 3 hat ${a3} Reihen mit je ${b3} Plättchen. Bei Figur ${N} sind es ${a} Reihen mit je ${b}. Zusammen: ${a} · ${b} = ${a * b}. Der Term heisst ${f.t}.`, hint: 'Reihen gehen von links nach rechts. Vergleiche ihre Anzahl mit der Nummer der Figur.', h2: `Figur 2 hat ${f.r(2)[0]} Reihen mit je ${f.r(2)[1]} Plättchen. Figur 3 hat ${a3} Reihen mit je ${b3}.`, xg: 'g_h7_qu' });
+}
+function g_h7_qu_passt() { // E: den passenden Term erkennen
+  const f = pick(H7QU.slice(0, 6)), [x, y] = [f.v(1), f.v(2)], d = y - x, e = x - d, W = n => [1, 2, 3, 4].map(n).join();
+  const L = [[h7T(d, e), n => d * n + e], ...shuffle([['n · (n + 1)', n => n * (n + 1)], ['n² + 1', n => n * n + 1], ['n² + 3', n => n * n + 3], ['(n + 1)²', n => (n + 1) * (n + 1)], ['n²', n => n * n], ['2 · n²', n => 2 * n * n]])].filter(o => W(o[1]) !== W(f.v)), O = [];
+  for (const o of L) if (O.length < 3 && !O.some(p => W(p[1]) === W(o[1]))) O.push(o);
+  const warum = g => { const n = [1, 2, 3, 4].find(i => g(i) !== f.v(i)); return `${n === 1 ? '' : `Bei Figur 1${n > 2 ? ' und 2' : ''} passt es. `}Teste mit Figur ${n}: Der Term ergibt ${g(n)}. Figur ${n} hat aber ${f.v(n)}.`; };
+  return Q({ type: 'choice', optWhy: Object.fromEntries(O.map(([t, g]) => [t, warum(g)])), prompt: 'Welcher Term passt zu allen Figuren dieser Folge?', html: h7bild(f, false), options: shuffle([f.t, ...O.map(o => o[0])]), ans: { v: f.t }, qt: `${f.name}: passender Term`, at: f.t,
+    way: `Figur 1, 2 und 3 haben ${[1, 2, 3].map(f.v).join(', ')} Plättchen. Nur ${f.t} gibt bei n = 1, 2 und 3 genau diese Zahlen.`, hint: 'Teste jeden Term mit Figur 1, 2 und 3. Erst wenn alle drei stimmen, passt er.', h2: `Figur 1, 2 und 3 haben ${[1, 2, 3].map(f.v).join(', ')} Plättchen. Setze n = 3 in jeden Term ein.`, xg: 'g_h7_qu' });
+}
+function g_h7_qu_rueck() { // E: von der Anzahl zur Nummer der Figur
+  const n = rint(5, 12), c = chance(0.35) ? -rint(1, 9) : rint(1, 12), V = n * n + c, op = c < 0 ? `+ ${-c}` : `− ${c}`;
+  PE(shuffle([{ v: n * n, why: `So gross ist n². Welche Zahl mal sich selbst gibt ${n * n}?` }, { v: n * n / 2, why: `n² heisst n · n, nicht 2 · n. Welche Zahl mal sich selbst gibt ${n * n}?` }]));
+  const q = numQ(`Eine Figurenfolge hat den Term ${H7QT(c)}. Welche Figur hat genau ${V} Plättchen?`, ANS('Figur Nr.', '', 'a', 's'), n, `Figur ${n}`, `Rechne rückwärts: ${V} ${op} = ${n * n}. Welche Zahl mal sich selbst gibt ${n * n}? Es ist ${n}, denn ${n} · ${n} = ${n * n}.`, 'Rechne rückwärts. Suche dann die Zahl, die mal sich selbst gerechnet passt.', 0, `${H7QT(c)} = ${V}`);
+  q.tip = `Mache die Probe: Rechne deine Zahl mal sich selbst, dann ${c < 0 ? 'minus ' + -c : 'plus ' + c}. Kommst du auf ${V}?`; q.h2 = `Zuletzt wurde ${c < 0 ? 'minus ' + -c : 'plus ' + c} gerechnet. Rückwärts heisst das: ${V} ${op}.`; q.xg = 'g_h7_qu'; return q;
+}
+function g_h7_qu_vergleich() { // E: linear und quadratisch vergleichen
+  const n = rint(5, 12), a = n - rint(1, 4), b = n * (n - a), A = k => a * k + b;
+  PE([{ v: n - 1, why: `Prüfe Figur ${n - 1}: A hat ${A(n - 1)}, B hat ${(n - 1) * (n - 1)}. A hat noch mehr.` }, { v: n + 1, why: `Prüfe Figur ${n + 1}: A hat ${A(n + 1)}, B hat ${(n + 1) * (n + 1)}. B hat schon mehr.` }, { v: n * n, why: 'So viele Plättchen haben beide. Gefragt ist die Nummer der Figur.' }]);
+  const q = numQ(`Folge A hat den Term ${h7T(a, b)}. Folge B hat den Term n². Bei welcher Figur haben beide gleich viele Plättchen?`, ANS('Figur Nr.', '', 'a', 's'), n, `Figur ${n}`, `Probiere mit einer Tabelle. Figur ${n - 1}: A hat ${A(n - 1)}, B hat ${(n - 1) * (n - 1)}. Figur ${n}: ${h7E(a, b, n)} und ${n} · ${n} = ${n * n}. Danach hat B immer mehr, weil der Zuwachs immer grösser wird.`, 'Mache eine Tabelle für beide Folgen. Wer holt auf?', 0, `Gleich viele: ${h7T(a, b)} und n²`);
+  q.tip = 'Berechne beide Folgen für deine Figur. Wer hat mehr? Dann weisst du, in welche Richtung du weitersuchst.'; q.h2 = `Beginne bei Figur 4: A hat ${A(4)}, B hat 16. Probiere nun grössere Figuren.`; q.xg = 'g_h7_qu'; return q;
+}
+function g_h7_qu_summe() { // F: Summe der ungeraden Zahlen
+  const n = rint(8, 20), l = 2 * n - 1;
+  PE([{ v: (n - 1) * (n - 1), why: `Zähle die Zahlen nochmals. Die 1 gehört auch dazu.` }, { v: (n + 1) * (n + 1), why: 'Du hast eine Zahl zu viel gezählt.' }, { v: l * l, why: `${l} ist die letzte Zahl. Wichtig ist, wie viele Zahlen es sind.` }, { v: n, why: 'So viele Zahlen sind es. Wie gross ist dann das Quadrat?' }]);
+  const q = numQ(`Die orangen Teile zeigen: 1 + 3 = 4 und 1 + 3 + 5 = 9. Rechne geschickt: Wie viel gibt 1 + 3 + 5 + … + ${l}? (Alle ungeraden Zahlen bis ${l}.)`, h7bild(h7qu('Quadrat'), true) + ANS('', '', 'a', 's'), n * n, `${n * n}`, `Von 1 bis ${l} gibt es ${n} ungerade Zahlen, denn (${l} + 1) : 2 = ${n}. Zusammen geben sie ein Quadrat mit ${n} Reihen: ${n} · ${n} = ${n * n}.`, 'Drei ungerade Zahlen geben ein Quadrat mit 3 Reihen. Wie viele ungerade Zahlen sind es hier?', 0, `Summe 1 + 3 + … + ${l}`);
+  q.tip = `Prüfe zuerst: Wie viele ungerade Zahlen gibt es von 1 bis ${l}?`; q.h2 = '1 + 3 + 5 + 7 sind vier Zahlen. Sie geben 4 · 4 = 16. Die letzte Zahl, die 7, ist 2 · 4 − 1.'; q.xg = 'g_h7_qu'; return q;
+}
+function g_h7_qu_neu() { // F: Zuwachs bei grossen Figuren
+  const N = pick([10, 12, 15, 20, 25, 30, 50]), c = rint(2, 9), v = 2 * N - 1;
+  PE(shuffle([{ v: 2 * N + 1, why: `Das ist der Zuwachs danach, von Figur ${N} zu Figur ${N + 1}.` }, { v: 2 * N, why: 'Bei der Ecke hast du ein Plättchen doppelt gezählt.' }, { v: v + c, why: `Die ${c} zusätzlichen Plättchen lagen schon vorher da. Sie kommen nicht neu dazu.` }]));
+  const q = numQ(`Eine Figurenfolge hat den Term ${H7QT(c)}. Wie viele Plättchen kommen von Figur ${N - 1} zu Figur ${N} neu dazu?`, ANS('', 'Plättchen', 'a', 's'), v, `${v} Plättchen`, `Figur ${N} hat ${N * N} + ${c}, Figur ${N - 1} hat ${(N - 1) * (N - 1)} + ${c} Plättchen. Der Unterschied ist ${N * N} − ${(N - 1) * (N - 1)} = ${v}. Einfacher: Das Quadrat wächst um eine neue Reihe und eine neue Spalte. Das sind ${N} + ${N - 1} = ${v}.`, 'Stell dir vor, wie aus dem kleineren Quadrat das nächste wird. Was legst du rundherum an?', 0, `${H7QT(c)}: Zuwachs bis Figur ${N}`);
+  q.err.push({ v: N * N + c, why: `Das ist die ganze Figur ${N}. Gefragt ist nur, was neu dazukommt.` }); q.tip = `Berechne beide Figuren und bilde den Unterschied.`; q.h2 = 'Von Figur 2 zu Figur 3 kommen 5 dazu, das sind 3 + 2. Von Figur 3 zu Figur 4 kommen 7 dazu, das sind 4 + 3.'; q.xg = 'g_h7_qu'; return q;
+}
+function g_h7_qu_treppe() { // F: Dreieckszahlen aus dem Rechteck
+  const N = pick([8, 9, 10, 12, 15, 20, 30, 50]), v = N * (N + 1) / 2;
+  PE([{ v: N * (N + 1), why: 'Das ist das ganze Rechteck aus zwei Treppen. Gefragt ist nur eine Treppe.' }, { v: N * N, why: 'Eine Treppe ist kein ganzes Quadrat. Lege in Gedanken zwei gleiche Treppen zusammen.' }, { v: N * N / 2, why: `Fast. Das Rechteck aus zwei Treppen hat ${N} Reihen mit je ${N + 1} Plättchen, nicht ${N}.` }, { v: N * (N - 1) / 2, why: `Das ist Figur ${N - 1}. Es fehlt noch die letzte Stufe.` }]);
+  const q = numQ(`Zwei gleiche Treppen kannst du zu einem Rechteck zusammenlegen. Wie viele Plättchen hat die Treppe von Figur ${N}?`, h7bild(h7qu('Treppe'), true) + ANS(`Figur ${N}:`, 'Plättchen', 'a', 's'), v, `${v} Plättchen`, `Zwei Treppen von Figur ${N} geben ein Rechteck mit ${N} Reihen zu ${N + 1} Plättchen: ${N} · ${N + 1} = ${N * (N + 1)}. Eine Treppe ist die Hälfte: ${v}.`, 'Zeichne Figur 3 zweimal, einmal davon auf dem Kopf. Welches Rechteck entsteht?', 0, `Treppe Figur ${N}`);
+  q.tip = 'Teste deine Idee mit Figur 3. Dort sind es 6 Plättchen.'; q.h2 = 'Zwei Treppen von Figur 3 geben ein Rechteck mit 3 Reihen zu 4 Plättchen, also 12. Eine Treppe hat die Hälfte, also 6.'; q.xg = 'g_h7_qu'; return q;
+}
+function g_h7_qu_term() { // F: Term n² + a · n + b aus einer Tabelle
+  const a = rint(2, 5), b = rint(1, 9), v = n => n * n + a * n + b;
+  PE(null, [[{ v: a + b, why: 'Das ist der Rest bei Figur 1. Darin steckt auch die feste Zahl.' }, { v: v(2) - v(1), why: 'Das ist der Zuwachs der ganzen Folge. Ziehe zuerst n² ab.' }].filter(e => e.v !== a), [{ v: a + b, why: 'Das ist der Rest bei Figur 1. Ein Teil davon gehört zu n.' }, { v: v(1), why: 'Das ist die ganze Figur 1.' }].filter(e => e.v !== b)]);
+  return Q({ type: 'nums', felder: ['Die Zahl vor dem n', 'Die feste Zahl'], tip: ['Ziehe bei jeder Figur n² ab. Der Rest wächst gleichmässig. Um wie viel?', `Setze n = 1 in deinen Term ein. Es muss ${v(1)} herauskommen.`], prompt: 'Welcher Term passt zur Tabelle? Vergleiche mit den Quadratzahlen.', html: HTABLE([['Figur n', 1, 2, 3, 4], ['Plättchen', ...[1, 2, 3, 4].map(v)]]) + M(`n² + ${IN('0', 's')} · n + ${IN('1', 's')}`),
+    ans: { vs: [a, b] }, qt: `Term zu ${[1, 2, 3, 4].map(v).join(', ')}`, at: `n² + ${a} · n + ${b}`, way: `Ziehe die Quadratzahlen 1, 4, 9, 16 ab. Es bleiben ${[1, 2, 3, 4].map(n => v(n) - n * n).join(', ')}. Dieser Rest wächst immer um ${a}, sein Term ist ${h7T(a, b)}. Zusammen: n² + ${h7T(a, b)}.`, hint: 'Ziehe von jeder Zahl die passende Quadratzahl ab. Was für eine Folge bleibt übrig?', h2: `Figur 1: ${v(1)} − 1 = ${v(1) - 1}. Figur 2: ${v(2)} − 4 = ${v(2) - 4}. Mache so weiter.`, xg: 'g_h7_qu' });
+}
+function g_h7_qu_tf() { // F: Aussagen über quadratisches Wachstum beurteilen
+  const N = rint(3, 9), y1 = chance(0.5), y2 = chance(0.5), a = pick([10, 15, 20, 30]), c = rint(2, 5), y6 = chance(0.5), m = rint(6, 12), k = rint(1, 8), V = m * m + k + (y6 ? 0 : 2);
+  const L = [
+    [y1 ? 'Bei der Folge n² wird der Zuwachs jedes Mal um 2 grösser.' : 'Bei der Folge n² kommt jedes Mal gleich viel dazu.', y1, 'Die Folge ist 1, 4, 9, 16, 25. Der Zuwachs ist 3, 5, 7, 9. Er wird jedes Mal um 2 grösser.'],
+    [`Bei der Folge n² hat Figur ${2 * N} genau ${y2 ? 'viermal' : 'doppelt'} so viele Plättchen wie Figur ${N}.`, y2, `Figur ${N} hat ${N * N}, Figur ${2 * N} hat ${4 * N * N} Plättchen. Das ist viermal so viel, weil Länge und Breite beide doppelt so gross sind.`],
+    ['Die Terme n² und 2 · n geben nie das gleiche Ergebnis.', false, 'Gegenbeispiel n = 2: 2 · 2 = 4 bei beiden Termen.'],
+    [`Die Folge ${a} · n hat bei jeder Figur mehr Plättchen als die Folge n².`, false, `Gegenbeispiel Figur ${a + 1}: ${a} · ${a + 1} = ${a * (a + 1)}, aber ${a + 1} · ${a + 1} = ${(a + 1) * (a + 1)}.`],
+    [`Die Terme (n + ${c})² und n² + ${c * c} beschreiben die gleiche Folge.`, false, `Gegenbeispiel n = 1: ${1 + c} · ${1 + c} = ${(1 + c) * (1 + c)}, aber 1 + ${c * c} = ${1 + c * c}.`],
+    [`In der Folge ${H7QT(k)} gibt es eine Figur mit genau ${V} Plättchen.`, y6, y6 ? `${V} − ${k} = ${m * m} und ${m} · ${m} = ${m * m}. Es ist Figur ${m}.` : `${V} − ${k} = ${V - k} ist keine Quadratzahl. ${m} · ${m} = ${m * m} ist zu klein, ${m + 1} · ${m + 1} = ${(m + 1) * (m + 1)} ist zu gross.`],
+    ['Der Term n · (n + 1) gibt für jede Figur eine gerade Zahl.', true, 'Von zwei Zahlen, die aufeinanderfolgen, ist immer eine gerade. Darum ist auch das Ergebnis gerade.'],
+  ], i = rint(0, L.length - 1), q = tfx(...L[i], 'g_h7_qu');
+  q.tfk = 'qu' + i; return q;
+}
+function g_h7_qu_open() { // F: eigene quadratische Terme erfinden
+  const N = rint(3, 6), a0 = rint(2, 3), b0 = rint(0, 8), T = a0 * N * N + b0;
+  return openQ({ prompt: `Erfinde zwei verschiedene Terme mit n². Bei beiden soll Figur ${N} genau ${T} Plättchen haben.`, html: `<div class="ansline"><span class="pre">Term 1:</span>${IN('a', 's')}<span class="pre">· n² +</span>${IN('b', 's')}</div><div class="ansline"><span class="pre">Term 2:</span>${IN('c', 's')}<span class="pre">· n² +</span>${IN('d', 's')}</div>`,
+    check: o => { if (!allInt(o, ['a', 'b', 'c', 'd'])) return 'Gib ganze Zahlen ein.'; if (o.a < 1 || o.c < 1) return 'Die Zahl vor n² soll mindestens 1 sein.'; if (o.b < 0 || o.d < 0) return 'Die feste Zahl darf nicht kleiner als 0 sein.'; const f = (a, b) => a * N * N + b; if (f(o.a, o.b) !== T) return `Bei Term 1 hätte Figur ${N} ${f(o.a, o.b)} Plättchen.`; if (f(o.c, o.d) !== T) return `Bei Term 2 hätte Figur ${N} ${f(o.c, o.d)} Plättchen.`; return o.a === o.c ? 'Die beiden Terme sind gleich. Verändere die Zahl vor n².' : true; },
+    qt: `Zwei Terme mit n², Figur ${N} = ${T}`, at: `z. B. ${a0} · n² + ${b0} und ${a0 - 1} · n² + ${b0 + N * N}`, way: `Bei Figur ${N} ist n² = ${N * N}. ${a0} · ${N * N} = ${a0 * N * N}, es fehlen noch ${b0}. Nimmst du vor n² eine 1 weniger, muss die feste Zahl um ${N * N} grösser werden.`, hint: `Wie gross ist n² bei Figur ${N}? Wähle dann die Zahl davor.`, h2: `Bei Figur ${N} ist n² = ${N} · ${N} = ${N * N}. Probiere es mit 1 · n²: Wie viel fehlt noch bis ${T}?`, xg: 'g_h7_qu' });
+}
+// ---------- LU H Thema 5: Terme bauen und auswerten (H5) ----------
+// Ein Term als Objekt: t = Schreibweise, v(x) = Wert, z(x) = eingesetzt, e(x) = typische Fehler
+const h7lin = (a, b, kurz) => ({ t: `${a}${kurz ? '' : ' · '}x ${b < 0 ? '−' : '+'} ${Math.abs(b)}`, v: x => a * x + b, z: x => `${a} · ${x} ${b < 0 ? '−' : '+'} ${Math.abs(b)}`,
+  e: x => [{ v: a * x, why: `Bis dahin stimmt es: ${a} · ${x} = ${a * x}. Es fehlt noch «${b < 0 ? '−' : '+'} ${Math.abs(b)}».` }, { v: a * (x + b), why: `Rechne zuerst mal, dann ${b < 0 ? 'minus' : 'plus'}: Punkt vor Strich.` }, { v: Number(`${a}${x}`) + b, why: `Zwischen ${a} und x steht ein Mal: ${a} · ${x}, nicht ${a}${x}.` }, { v: a + x + b, why: `Du hast ${a} + ${x} gerechnet. Es heisst ${a} mal ${x}.` }, { v: a * x - b, why: `Schau auf das Zeichen vor der ${Math.abs(b)}: Hier steht ${b < 0 ? 'minus' : 'plus'}.` }] });
+const h7teG = () => pick([() => { const b = rint(2, 15); return { t: `x + ${b}`, v: x => x + b, z: x => `${x} + ${b}`, e: x => [{ v: x * b, why: 'Hier steht plus, nicht mal.' }] }; },
+  () => { const a = rint(2, 9); return { t: `${a} · x`, v: x => a * x, z: x => `${a} · ${x}`, e: x => [{ v: a + x, why: 'Hier steht mal, nicht plus.' }, { v: Number(`${a}${x}`), why: `${a} · ${x} heisst ${a} mal ${x}, nicht ${a}${x}.` }] }; },
+  () => { const c = rint(13, 30); return { t: `${c} − x`, v: x => c - x, z: x => `${c} − ${x}`, e: x => [{ v: c + x, why: 'Hier steht minus, nicht plus.' }] }; },
+  () => h7lin(rint(2, 9), rint(1, 12)), () => h7lin(rint(2, 9), rint(1, 12)), () => h7lin(rint(4, 9), -rint(1, 7))])();
+const h7teE = () => pick([() => { const a = rint(2, 6), b = rint(1, 9); return { t: `${a} · (x + ${b})`, v: x => a * (x + b), z: x => `${a} · (${x} + ${b})`, e: x => [{ v: a * x + b, why: `Die Klammer kommt zuerst: ${x} + ${b} = ${x + b}. Dann mal ${a}.` }, { v: x + b, why: `Das ist erst die Klammer. Rechne noch mal ${a}.` }] }; },
+  () => { const a = rint(2, 6), b = rint(1, 3); return { t: `${a} · (x − ${b})`, v: x => a * (x - b), z: x => `${a} · (${x} − ${b})`, e: x => [{ v: a * x - b, why: `Die Klammer kommt zuerst: ${x} − ${b} = ${x - b}. Dann mal ${a}.` }, { v: x - b, why: `Das ist erst die Klammer. Rechne noch mal ${a}.` }] }; },
+  () => { const a = rint(2, 4), c = rint(50, 80); return { t: `${c} − ${a} · x`, v: x => c - a * x, z: x => `${c} − ${a} · ${x}`, e: x => [{ v: (c - a) * x, why: `Rechne zuerst ${a} · ${x}, dann ${c} minus dieses Ergebnis.` }, { v: a * x, why: `Das ist erst ${a} · ${x}. Rechne noch ${c} minus dieses Ergebnis.` }] }; },
+  () => { const b = rint(1, 12); return { t: `x · x + ${b}`, v: x => x * x + b, z: x => `${x} · ${x} + ${b}`, e: x => [{ v: 2 * x + b, why: `Hier steht ${x} mal ${x}, nicht 2 mal ${x}.` }, { v: x * (x + b), why: 'Rechne zuerst mal, dann plus: Punkt vor Strich.' }] }; },
+  () => h7lin(rint(3, 9), rint(2, 15), true), () => h7lin(rint(4, 9), -rint(1, 9), true)])();
+const h7probe = (f, g) => [10, 5, 8, 20, 3].find(x => f(x) !== g(x) && f(x) >= 0 && g(x) >= 0); // Testzahl, bei der sich zwei Terme unterscheiden
+function g_h7_te() { return g_h7_te_wert(); }
+function g_h7_te_wert() { // G: Wert eines Terms ausrechnen
+  const T = h7teG(), x = rint(3, 12), v = T.v(x);
+  PE(T.e(x).filter(e => e.v !== v && e.v >= 0));
+  const q = numQ(`Welchen Wert hat der Term für x = ${x}?`, M(T.t) + ANS('Wert:', '', 'a', 's'), v, `${v}`, `Setze ${x} für x ein: ${T.z(x)} = ${v}.`, `x ist ein Platzhalter. Setze dort die Zahl ${x} ein.`, 0, `${T.t} für x = ${x}`);
+  q.tip = `Schreibe zuerst die Rechnung auf: ${T.z(x)}. Rechne sie dann aus.`; q.h2 = `So geht es für x = 2: ${T.z(2)} = ${T.v(2)}.`; q.xg = 'g_h7_te'; return q;
+}
+function g_h7_te_tabelle() { // G: Termmaschine mit drei Eingaben
+  const T = h7lin(rint(2, 9), chance(0.3) ? -rint(1, 3) : rint(1, 12)), X = [rint(2, 4), rint(5, 9), pick([10, 20, 100])];
+  PE(null, X.map(x => T.e(x).filter(e => e.v !== T.v(x) && e.v >= 0)));
+  return Q({ type: 'nums', felder: X.map(x => `Der Wert für x = ${x}`), tip: X.map(x => `Setze ${x} für x ein: ${T.z(x)}.`), prompt: `Die Termmaschine rechnet ${T.t}. Was kommt heraus?`, html: HTABLE([['Eingabe x', ...X], ['Ausgabe', ...X.map((x, i) => IN(String(i), 's'))]]),
+    ans: { vs: X.map(T.v) }, qt: `Maschine ${T.t}: ${X.join(', ')}`, at: X.map(T.v).join(', '), way: X.map(x => `x = ${x}: ${T.z(x)} = ${T.v(x)}.`).join(' '), hint: 'Jede Eingabe kommt an den Platz von x. Rechne zuerst mal, dann plus oder minus.', h2: `So geht es für x = 1: ${T.z(1)} = ${T.v(1)}.`, xg: 'g_h7_te' });
+}
+function g_h7_te_worte() { // G: Worte und Terme verbinden
+  const [k, l, m] = shuffle([3, 4, 5, 6, 7, 8, 9]), c = pick([30, 40, 50]);
+  const L = shuffle([[`${k} mehr als x`, `x + ${k}`, x => x + k], [`${k} weniger als x`, `x − ${k}`, x => x - k], [`das ${k}-Fache von x`, `${k} · x`, x => k * x], [`zuerst x mal 2, dann ${l} dazuzählen`, `2 · x + ${l}`, x => 2 * x + l], [`zuerst x mal ${m}, dann ${k} wegzählen`, `${m} · x − ${k}`, x => m * x - k], [`von ${c} die Zahl x wegzählen`, `${c} − x`, x => c - x]]).slice(0, 4);
+  const q = matchQ('Welcher Term passt zu welcher Beschreibung?', L.slice(0, 3).map(z => [z[0], z[1]]), L.slice(0, 3).map(z => `«${z[0]}» heisst ${z[1]}.`).join(' '), 'Lies genau: Wird dazugezählt, weggezählt oder mal gerechnet?', [L[3][1]]);
+  if (!q) return null; q.html = q.html.replace(/<span class="marr">=<\/span>/g, '<span class="marr">→</span>');
+  const F = Object.fromEntries(L.map(z => [z[1], z[2]]));
+  q.mwhy = (r, w) => { const x = h7probe(F[r], F[w]); return `Teste mit x = ${x}: Die Beschreibung ergibt ${F[r](x)}, dein Term aber ${F[w](x)}.`; };
+  q.at = q.ans.vs.map((v, i) => `${i + 1}. ${q.labels[v]}`).join('; '); q.h2 = `Denke dir für x die Zahl 10. Bei Nummer 1 kommt dann ${F[q.labels[q.ans.vs[0]]](10)} heraus. Welcher Term ergibt das auch?`; q.xg = 'g_h7_te'; return q;
+}
+const H7KAUF = [ // [Text, Frage, minus?, was steckt in a · x, was ist b]
+  [(a, b) => `Ein Kinobillett kostet x Franken. Ihr kauft ${a} Billette und dazu Popcorn für ${b} Franken.`, 'Wie viel bezahlt ihr zusammen?', 0, 'die Billette', 'das Popcorn'],
+  [(a, b) => `Ein Brötchen kostet x Franken. Du kaufst ${a} Brötchen und einen Sirup für ${b} Franken.`, 'Wie viel bezahlst du?', 0, 'die Brötchen', 'der Sirup'],
+  [(a, b) => `In jeder Schachtel sind x Farbstifte. Auf dem Tisch stehen ${a} volle Schachteln. Daneben liegen noch ${b} Stifte.`, 'Wie viele Stifte sind es zusammen?', 0, 'die Stifte in den Schachteln', 'die Stifte daneben'],
+  [(a, b) => `Ein Car hat x Sitzplätze. Es fahren ${a} gleiche Cars und ein Kleinbus mit ${b} Plätzen.`, 'Wie viele Plätze gibt es zusammen?', 0, 'die Plätze in den Cars', 'die Plätze im Kleinbus'],
+  [(a, b) => `Ein Eintritt in die Badi kostet x Franken. Ihr kauft ${a} Eintritte. Mit einem Gutschein bezahlt ihr ${b} Franken weniger.`, 'Wie viel bezahlt ihr?', 1, 'die Eintritte', 'der Gutschein'],
+  [(a, b) => `In jedem Sack sind x Äpfel. Du hast ${a} Säcke. ${b} Äpfel sind faul und kommen weg.`, 'Wie viele Äpfel bleiben?', 1, 'die Äpfel in den Säcken', 'die faulen Äpfel'],
+];
+function g_h7_te_bauen() { // G: Term zu einer Situation bauen
+  const [f, frage, m, wa, wb] = pick(H7KAUF), a = rint(2, 6); let b = rint(3, 9); if (b === a) b++;
+  PE(null, [[{ v: b, why: `${b} gehört nicht zu x. Wie oft kommt x vor?` }, { v: 1, why: 'x kommt mehr als einmal vor. Zähle nach.' }], [{ v: a, why: `${a} gehört schon zu x. Welche Zahl kommt nur einmal dazu oder weg?` }]]);
+  return Q({ type: 'nums', felder: ['Die Zahl vor dem x', 'Die Zahl ohne x'], tip: ['Zähle, wie viele Male x vorkommt.', `Welche Zahl im Text hat nichts mit x zu tun?`], prompt: `${f(a, b)} ${frage} Baue den Term.`, html: M(`${IN('0', 's')} · x ${m ? '−' : '+'} ${IN('1', 's')}`),
+    ans: { vs: [a, b] }, qt: `Term bauen: ${f(a, b)}`, at: `${a} · x ${m ? '−' : '+'} ${b}`, way: `${a} · x: Das sind ${wa}. ${m ? '−' : '+'} ${b}: Das ${/^(das|der) /.test(wb) ? 'ist' : 'sind'} ${wb}. Der Term heisst ${a} · x ${m ? '−' : '+'} ${b}.`, hint: 'Was kommt mehrmals vor? Das gehört zu x. Was kommt nur einmal vor?', h2: `Stell dir vor, x wäre 10. Dann rechnest du ${a} · 10 und dann ${m ? 'minus' : 'plus'}. Jetzt schreibst du wieder x statt 10.`, xg: 'g_h7_te' });
+}
+function g_h7_te_klammer() { // E: Terme mit Klammer, Minus und x · x auswerten
+  const T = h7teE(), x = rint(4, 12), v = T.v(x);
+  PE(T.e(x).filter(e => e.v !== v && e.v >= 0));
+  const q = numQ(`Welchen Wert hat der Term für x = ${x}?`, M(T.t) + ANS('Wert:', '', 'a', 's'), v, `${v}`, `Setze ${x} für x ein: ${T.z(x)} = ${v}.`, 'Setze zuerst ein. Dann gilt: Klammer zuerst, dann Punkt vor Strich.', 0, `${T.t} für x = ${x}`);
+  q.tip = `Schreibe zuerst die Rechnung auf: ${T.z(x)}. Klammer zuerst, dann Punkt vor Strich.`; q.h2 = `So geht es für x = 3: ${T.z(3)} = ${T.v(3)}.`; q.xg = 'g_h7_te'; return q;
+}
+function g_h7_te_anleitung() { // E: Rechenanleitung in einen Term übersetzen
+  const a = rint(2, 6), m = chance(0.4), s = m ? '−' : '+'; let b = rint(2, 9); if (b === a) b = a + 1; const g = m ? -b : b, zuerst = chance(0.5);
+  const S = [m ? `Zähle ${b} weg.` : `Zähle ${b} dazu.`, `Rechne mal ${a}.`], D = [[`${a} · (x ${s} ${b})`, x => a * (x + g)], [`${a} · x ${s} ${b}`, x => a * x + g], [`x ${s} ${b} · ${a}`, x => x + g * a], [`${b} · x ${s} ${a}`, x => b * x + (m ? -a : a)]], [r, f] = D[zuerst ? 0 : 1], O = D.filter(d => d[0] !== r);
+  if (O.some(o => !h7probe(f, o[1]))) return null;
+  return Q({ type: 'choice', optWhy: Object.fromEntries(O.map(([t, h]) => { const x = h7probe(f, h); return [t, `Teste mit x = ${x}: Die Anleitung ergibt ${f(x)}, dein Term aber ${h(x)}.`]; })), prompt: 'Welcher Term passt zu dieser Anleitung?', html: `<div class="stmt">Denke dir eine Zahl x. ${zuerst ? S.join(' ') : [S[1], S[0]].join(' ')}</div>`, options: shuffle(D.map(d => d[0])), ans: { v: r }, qt: `Anleitung: ${zuerst ? S.join(' ') : [S[1], S[0]].join(' ')}`, at: r,
+    way: zuerst ? `Zuerst wird ${m ? 'weggezählt' : 'dazugezählt'}: x ${s} ${b}. Dann wird das ganze Ergebnis mal ${a} gerechnet. Darum braucht es eine Klammer: ${r}.` : `Zuerst wird mal gerechnet: ${a} · x. Dann kommt ${s} ${b}. Weil Punkt vor Strich gilt, braucht es keine Klammer: ${r}.`, hint: 'Was wird zuerst gerechnet? Braucht es dafür eine Klammer?', h2: `Nimm für x die Zahl 10. Nach dem ersten Schritt hast du ${zuerst ? 10 + g : 10 * a}.`, xg: 'g_h7_te' });
+}
+function g_h7_te_regel() { // E: Regel einer Termmaschine finden
+  const a = rint(2, 9), m = chance(0.4), b = m ? -rint(1, a - 1) : rint(1, 12), X = pick([[1, 3, 5], [2, 4, 7], [1, 2, 5], [3, 5, 6], [2, 5, 6]]), N = pick([10, 20, 50]), v = x => a * x + b, d = X[1] - X[0], T = h7lin(a, b);
+  PE(null, [[{ v: v(X[1]) - v(X[0]), why: `Pass auf: Von x = ${X[0]} zu x = ${X[1]} sind es ${d} Schritte. Teile noch durch ${d}.` }].filter(e => e.v !== a), [{ v: v(X[0]), why: `Das ist die ganze Ausgabe für x = ${X[0]}. Darin steckt schon ${a} · ${X[0]}.` }].filter(e => e.v !== Math.abs(b)), T.e(N).filter(e => e.v !== v(N) && e.v >= 0)]);
+  return Q({ type: 'nums', felder: ['Die Zahl vor dem x', 'Die Zahl ohne x', `Die Ausgabe für x = ${N}`], tip: [`Schau, wo x nur um 1 grösser wird, oder teile gerecht auf. Um wie viel wächst die Ausgabe?`, `Setze x = ${X[0]} ein: ${a} · ${X[0]} = ${a * X[0]}. Es kommt aber ${v(X[0])} heraus.`, `Setze ${N} in deinen Term ein: ${T.z(N)}.`], prompt: `Welche Regel hat diese Termmaschine? Was kommt für x = ${N} heraus?`,
+    html: HTABLE([['Eingabe x', ...X], ['Ausgabe', ...X.map(v)]]) + M(`${IN('0', 's')} · x ${m ? '−' : '+'} ${IN('1', 's')}`) + `<div class="ansline"><span class="pre">Ausgabe für x = ${N}:</span>${IN('2', 's')}</div>`, ans: { vs: [a, Math.abs(b), v(N)] }, qt: `Maschine ${X.map(x => `${x}→${v(x)}`).join(', ')}, x = ${N}`, at: `${T.t}, Ausgabe ${v(N)}`,
+    way: `Von x = ${X[0]} zu x = ${X[1]} wächst die Ausgabe um ${d * a}, also pro Schritt um ${d * a} : ${d} = ${a}. Für x = ${X[0]} gibt ${a} · ${X[0]} = ${a * X[0]}, es sollen ${v(X[0])} sein. Die Regel heisst ${T.t}. Für x = ${N}: ${T.z(N)} = ${v(N)}.`, hint: 'Die Eingaben haben Lücken. Um wie viel wächst die Ausgabe, wenn x um 1 grösser wird?', h2: `Von x = ${X[0]} zu x = ${X[1]} wächst die Ausgabe von ${v(X[0])} auf ${v(X[1])}. Das ${d === 1 ? 'ist 1 Schritt' : `sind ${d} Schritte`}.`, xg: 'g_h7_te' });
+}
+function g_h7_te_suche() { // E: Für welches x hat der Term diesen Wert?
+  const x = rint(3, 12), k = pick(['lin', 'lin', 'lin', 'min', 'quad']); let t, V, way, E, h2;
+  if (k === 'lin') { const a = rint(2, 9), b = chance(0.5) ? rint(1, 12) : -rint(1, a - 1), B = Math.abs(b); V = a * x + b; t = `${a} · x ${b < 0 ? '−' : '+'} ${B}`; way = `Rechne rückwärts: ${V} ${b < 0 ? '+' : '−'} ${B} = ${a * x}. Dann ${a * x} : ${a} = ${x}.`; E = [{ v: a * x, why: `So gross ist ${a} · x. Teile noch durch ${a}.` }, { v: a * x - a, why: `Zwischen ${a} und x steht mal. Rückwärts musst du teilen.` }]; h2 = `Zuletzt wurde ${b < 0 ? 'minus' : 'plus'} ${B} gerechnet. Rückwärts heisst das: ${V} ${b < 0 ? '+' : '−'} ${B}.`; }
+  if (k === 'min') { const a = rint(2, 5), c = a * x + rint(3, 15); V = c - a * x; t = `${c} − ${a} · x`; way = `Von ${c} bleiben ${V} übrig. Es wurden also ${c} − ${V} = ${a * x} weggenommen. ${a * x} : ${a} = ${x}.`; E = [{ v: a * x, why: `So viel wurde weggenommen. Das ist ${a} · x. Teile noch durch ${a}.` }]; h2 = `Von ${c} bleiben ${V} übrig. Wie viel wurde weggenommen?`; }
+  if (k === 'quad') { const b = rint(0, 9); V = x * x + b; t = `x · x${b ? ` + ${b}` : ''}`; way = `${b ? `${V} − ${b} = ${x * x}. ` : ''}Welche Zahl mal sich selbst gibt ${x * x}? Es ist ${x}.`; E = [{ v: x * x, why: `So gross ist x · x. Welche Zahl mal sich selbst gibt ${x * x}?` }, { v: x * x / 2, why: 'x · x heisst: eine Zahl mal sich selbst, nicht mal 2.' }]; h2 = b ? `Zuerst das Plus rückgängig machen: ${V} − ${b}.` : 'Probiere: 2 · 2 = 4, 3 · 3 = 9 und so weiter.'; }
+  PE(E.filter(e => e.v !== x));
+  const q = numQ('Welche Zahl musst du für x einsetzen?', M(`${t} = ${V}`) + ANS('x =', '', 'a', 's'), x, `x = ${x}`, `${way} Kontrolle: ${t.replace(/x/g, x)} = ${V}.`, 'Rechne rückwärts oder probiere mit einer passenden Zahl.', 0, `${t} = ${V}`);
+  q.tip = `Mache die Probe: Setze deine Zahl für x ein. Kommt ${V} heraus?`; q.h2 = h2; q.xg = 'g_h7_te'; return q;
+}
+function g_h7_te_ergaenzen() { // E: Terme mit gleichem Wert fertig bauen
+  const x = rint(3, 9), c = rint(4, 7), d = rint(1, x), V = c * x - d;
+  PE(null, [[{ v: V, why: `Das ist der ganze Wert. ${2 * x} hast du mit 2 · x schon.` }, { v: V + 2 * x, why: 'Hier steht plus. Wie viel fehlt noch?' }], [{ v: V, why: `Von dieser Zahl wird noch ${x} weggezählt. Dann ist es zu wenig.` }, { v: V - x, why: 'Hier steht minus. Beginne mit einer grösseren Zahl.' }], [{ v: V + d, why: `So gross muss «Zahl mal x» sein. Teile noch durch ${x}.` }]].map((l, i) => l.filter(e => e.v !== [V - 2 * x, V + x, c][i])));
+  return Q({ type: 'nums', felder: ['Die Zahl im ersten Term', 'Die Zahl im zweiten Term', 'Die Zahl im dritten Term'], tip: [`Für x = ${x} ist 2 · x = ${2 * x}. Wie viel fehlt bis ${V}?`, `Welche Zahl minus ${x} gibt ${V}?`, `Am Schluss wird ${d} weggezählt. Vorher müssen es ${V + d} sein.`], prompt: `Baue die Terme fertig. Jeder soll für x = ${x} den Wert ${V} haben.`, html: M(`2 · x + ${IN('0', 's')}`) + M(`${IN('1', 's')} − x`) + M(`${IN('2', 's')} · x − ${d}`),
+    ans: { vs: [V - 2 * x, V + x, c] }, qt: `Terme mit Wert ${V} für x = ${x}, − ${d}`, at: `2 · x + ${V - 2 * x}, ${V + x} − x, ${c} · x − ${d}`, way: `2 · ${x} = ${2 * x}, es fehlen ${V - 2 * x}. ${V + x} − ${x} = ${V}. ${V} + ${d} = ${V + d} und ${V + d} : ${x} = ${c}, also ${c} · x − ${d}.`, hint: `Setze zuerst überall ${x} für x ein. Dann suchst du nur noch eine Zahl.`, h2: `Der erste Term heisst mit eingesetzter Zahl: 2 · ${x} + ? = ${V}, also ${2 * x} + ? = ${V}.`, xg: 'g_h7_te' });
+}
+function g_h7_te_kette() { // F: zwei Maschinen rückwärts
+  const a = rint(2, 5), b = rint(1, 9), c = rint(2, 4), d = rint(1, 9), x = rint(3, 12), z = a * x + b, V = c * z - d;
+  PE([{ v: z, why: 'Das kommt aus Maschine 1 heraus. Rechne jetzt auch durch Maschine 1 rückwärts.' }, { v: z - b, why: `Teile noch durch ${a}. Dann hast du die Eingabe.` }, { v: c * (a * V + b) - d, why: `${V} kommt am Schluss heraus. Du musst rückwärts rechnen.` }]);
+  const q = numQ(`Maschine 1 rechnet ${a} · x + ${b}. Was herauskommt, geht in Maschine 2. Sie rechnet ${c} · x − ${d}. Am Schluss kommt ${V} heraus. Welche Zahl wurde am Anfang eingegeben?`, ANS('Eingabe:', '', 'a', 's'), x, `${x}`, `Rückwärts durch Maschine 2: ${V} + ${d} = ${V + d}, geteilt durch ${c} gibt ${z}. Rückwärts durch Maschine 1: ${z} − ${b} = ${a * x}, geteilt durch ${a} gibt ${x}. Kontrolle: ${a} · ${x} + ${b} = ${z} und ${c} · ${z} − ${d} = ${V}.`, 'Beginne hinten bei Maschine 2. Was muss dort hineingegangen sein?', 0, `Kette ${a} · x + ${b}, ${c} · x − ${d}, Ergebnis ${V}`);
+  q.tip = `Mache die Probe: Schicke deine Zahl durch beide Maschinen. Kommt ${V} heraus?`; q.h2 = `Maschine 2 hat zuletzt minus ${d} gerechnet. Davor waren es ${V} + ${d} = ${V + d}.`; q.xg = 'g_h7_te'; return q;
+}
+function g_h7_te_trick() { // F: Zahlentrick mit einem Term durchschauen
+  const k = rint(2, 5), m = rint(2, 9), n = k * m, x = rint(11, 60), immer = chance(0.5), A = `Denke dir eine Zahl. Rechne mal ${k}. Zähle ${n} dazu. Teile das Ergebnis durch ${k}.`;
+  PE(immer ? [{ v: n, why: `Auch die ${n} wird durch ${k} geteilt.` }, { v: n - k, why: `Die ${n} wird durch ${k} geteilt, nicht um ${k} kleiner gemacht.` }].filter(e => e.v !== m) : [{ v: x + m, why: 'Das ist das Ergebnis am Schluss. Gesucht ist die Zahl am Anfang.' }, { v: x + 2 * m, why: 'Rückwärts wird die Zahl kleiner, nicht grösser.' }, { v: x + m - n, why: `Auch die ${n} wurde durch ${k} geteilt.` }].filter(e => e.v > 0));
+  const q = immer ? numQ(`${A} Zähle die gedachte Zahl wieder weg. Bei allen kommt das Gleiche heraus. Welche Zahl ist es?`, ANS('Ergebnis:', '', 'a', 's'), m, `${m}`, `Schreibe x für die gedachte Zahl: ${k} · x + ${n}. Geteilt durch ${k} gibt das x + ${m}. Zählst du x weg, bleibt immer ${m}.`, 'Probiere es mit zwei verschiedenen Zahlen aus. Warum fällt die gedachte Zahl weg?', 0, `Zahlentrick mal ${k}, plus ${n}`)
+    : numQ(`${A} ${pick(PEERS)} macht das und erhält ${x + m}. Welche Zahl war es am Anfang?`, ANS('Gedachte Zahl:', '', 'a', 's'), x, `${x}`, `Schreibe x für die gedachte Zahl: ${k} · x + ${n}. Geteilt durch ${k} gibt das x + ${m}. Also ist x = ${x + m} − ${m} = ${x}.`, 'Schreibe x für die gedachte Zahl. Welcher Term entsteht nach jedem Schritt?', 0, `Zahlentrick mal ${k}, plus ${n}, Ergebnis ${x + m}`);
+  q.tip = immer ? 'Mache den Trick mit der Zahl 10. Kommt deine Zahl heraus?' : `Mache die Probe: Führe den Trick mit deiner Zahl aus. Kommt ${x + m} heraus?`; q.h2 = `Mit der Zahl 10 geht es so: 10 · ${k} = ${10 * k}, dann ${10 * k} + ${n} = ${10 * k + n}, dann geteilt durch ${k}.`; q.xg = 'g_h7_te'; return q;
+}
+function g_h7_te_gleich() { // F: Wann haben zwei Terme den gleichen Wert?
+  const c = rint(2, 6), k = rint(2, 4), a = c + k, b = rint(1, 9), x = rint(4, 15), d = b + k * x;
+  PE([{ v: k * x, why: `So gross ist der Unterschied am Anfang. Pro Schritt wird er um ${k} kleiner.` }, { v: a * x + b, why: 'So gross ist der Wert von beiden Termen. Gefragt ist x.' }, { v: d - b - k, why: `Teile den Unterschied durch ${k}, statt ${k} wegzuzählen.` }].filter(e => e.v !== x && e.v > 0));
+  const q = numQ(`Für welche Zahl x haben die Terme ${a} · x + ${b} und ${c} · x + ${d} den gleichen Wert?`, ANS('x =', '', 'a', 's'), x, `x = ${x}`, `Für x = 0 ist der zweite Term um ${d} − ${b} = ${d - b} grösser. Wird x um 1 grösser, holt der erste Term ${a} − ${c} = ${k} auf. ${d - b} : ${k} = ${x}. Kontrolle: ${a} · ${x} + ${b} = ${a * x + b} und ${c} · ${x} + ${d} = ${c * x + d}.`, 'Setze x = 0 und x = 1 in beide Terme ein. Wie verändert sich der Unterschied?', 0, `${a} · x + ${b} = ${c} · x + ${d}`);
+  q.tip = 'Mache die Probe: Setze deine Zahl in beide Terme ein. Kommt zweimal das Gleiche heraus?'; q.h2 = `Für x = 0 haben die Terme die Werte ${b} und ${d}. Für x = 1 sind es ${a + b} und ${c + d}.`; q.xg = 'g_h7_te'; return q;
+}
+function g_h7_te_tf() { // F: Aussagen über Terme beurteilen
+  const a = rint(2, 6), b = rint(2, 9), c = pick([20, 30, 50]), y = [0, 1, 2, 3, 4].map(() => chance(0.5));
+  const L = [
+    [`${a} · (x + ${b}) und ${a} · x + ${y[0] ? a * b : b} haben für jede Zahl x den gleichen Wert.`, y[0], y[0] ? `${a} · (x + ${b}) heisst ${a}-mal x und ${a}-mal ${b}, also ${a} · x + ${a * b}.` : `Gegenbeispiel x = 1: ${a} · ${1 + b} = ${a * (1 + b)}, aber ${a} · 1 + ${b} = ${a + b}.`],
+    [`Wird x um 1 grösser, wird der Wert von ${a} · x + ${b} um ${y[1] ? a : a + b} grösser.`, y[1], `Beispiel x = 1 und x = 2: ${a + b} und ${2 * a + b}. Der Unterschied ist ${a}. Die feste Zahl ${b} ändert daran nichts.`],
+    [`Wird x grösser, wird der Wert von ${c} − x auch grösser.`, false, `Gegenbeispiel: Für x = 1 ist der Wert ${c - 1}, für x = 2 nur ${c - 2}. Es wird mehr weggezählt.`],
+    [`Für x = 0 hat der Term ${a} · x + ${b} den Wert ${y[2] ? b : a + b}.`, y[2], `${a} · 0 = 0, dann bleibt nur noch ${b}.`],
+    [`${y[3] ? 'x + x + x' : 'x · x · x'} ist das Gleiche wie 3 · x.`, y[3], y[3] ? 'Dreimal die gleiche Zahl zusammengezählt ist 3 mal diese Zahl.' : 'Gegenbeispiel x = 2: 2 · 2 · 2 = 8, aber 3 · 2 = 6.'],
+    ['x · x ist für jede Zahl x grösser als x.', false, 'Gegenbeispiel x = 1: 1 · 1 = 1. Das ist gleich gross.'],
+    [`Verdoppelt man x, verdoppelt sich auch der Wert von ${y[4] ? `${a} · x` : `${a} · x + ${b}`}.`, y[4], y[4] ? `Beispiel x = 5 und x = 10: ${5 * a} und ${10 * a}. Hier gibt es keine feste Zahl, die gleich bleibt.` : `Gegenbeispiel x = 5 und x = 10: ${5 * a + b} und ${10 * a + b}. Das Doppelte wäre ${2 * (5 * a + b)}.`],
+    ['Setzt man für x eine ganze Zahl ein, ist der Wert von 2 · x + 1 immer ungerade.', true, '2 · x ist immer gerade. Eins mehr ist immer ungerade.'],
+  ], i = rint(0, L.length - 1), q = tfx(...L[i], 'g_h7_te');
+  q.tfk = 'te' + i; return q;
+}
+function g_h7_te_open() { // F: eigene Terme mit vorgegebenem Wert erfinden
+  const x = rint(3, 7), a0 = rint(2, 5), b0 = rint(1, 6), V = a0 * (x + b0), c0 = Math.floor(V / x) + 1;
+  return openQ({ prompt: `Erfinde zwei Terme, die für x = ${x} beide den Wert ${V} haben. Der erste hat eine Klammer, der zweite ein Minus.`, html: `<div class="ansline"><span class="pre">Term 1:</span>${IN('a', 's')}<span class="pre">· (x +</span>${IN('b', 's')}<span class="pre">)</span></div><div class="ansline"><span class="pre">Term 2:</span>${IN('c', 's')}<span class="pre">· x −</span>${IN('d', 's')}</div>`,
+    check: o => { if (!allInt(o, ['a', 'b', 'c', 'd'])) return 'Gib ganze Zahlen ein.'; if (o.a < 2) return 'Die Zahl vor der Klammer soll mindestens 2 sein.'; if (o.b < 1 || o.d < 1 || o.c < 1) return 'Alle Zahlen sollen mindestens 1 sein.'; if (o.a * (x + o.b) !== V) return `Term 1 hat für x = ${x} den Wert ${o.a * (x + o.b)}.`; return o.c * x - o.d === V ? true : `Term 2 hat für x = ${x} den Wert ${fmt(o.c * x - o.d)}.`; },
+    qt: `Zwei Terme mit Wert ${V} für x = ${x}`, at: `z. B. ${a0} · (x + ${b0}) und ${c0} · x − ${c0 * x - V}`, way: `Term 1: ${V} muss durch die Zahl vor der Klammer teilbar sein, zum Beispiel ${V} : ${a0} = ${x + b0}, also ${x} + ${b0} in der Klammer. Term 2: Wähle die Zahl vor dem x so, dass mehr als ${V} herauskommt, zum Beispiel ${c0} · ${x} = ${c0 * x}. Dann zählst du ${c0 * x - V} weg.`, hint: `Durch welche Zahlen kannst du ${V} teilen? Das hilft dir bei der Klammer.`, h2: `Beim zweiten Term muss die Zahl mal ${x} mehr als ${V} geben. Den Rest zählst du weg.`, xg: 'g_h7_te' });
 }
 function g_h7_open() {
   const N = pick([10, 8, 12]), T = pick([53, 47, 62, 71, 38]);
@@ -4163,6 +4521,9 @@ const EXPLAIN = {
   g_folge: { s: ['Bilde die Unterschiede zwischen den Zahlen.', 'Gleicher Unterschied: lineare Folge.', 'Unterschiede wachsen gleichmässig: quadratische Folge.'], b: '5, 8, 11, 14: immer + 3. Die 10. Zahl: 5 + 9 · 3 = 32', k: 'Zur n-ten Zahl kommen (n − 1) Schritte.' },
   g_h7_folge: { s: ['Schau zwei Zahlen an, die nebeneinander stehen. Wie viel kommt dazu oder weg?', 'Prüfe, ob der Schritt überall gleich gross ist.', 'Zähle die Schritte: Bis zur 10. Zahl sind es 9 Schritte, denn auf der 1. Zahl stehst du schon.'], b: '5, 8, 11, 14: immer 3 dazu. Die 10. Zahl: 5 + 9 · 3 = 32', k: 'Schreibe im Zweifel ein paar Zahlen der Folge auf und zähle die Schritte nach.' },
   g_h7_bauen: { s: ['Zähle Figur 1.', 'Schau, wie viele Teile von Figur zu Figur dazukommen.', 'Zähle die Schritte: Bis Figur 10 sind es 9 Schritte, denn Figur 1 liegt schon da.'], b: 'Figur 1 hat 5 Hölzchen, immer 4 dazu. Figur 10: 5 + 9 · 4 = 41', k: 'Prüfe deine Rechnung mit Figur 3. Dort kannst du nachzählen.' },
+  g_h7_lin: { s: ['Schau, wie viele bei jeder Figur dazukommen. Diese Zahl gehört vor das n.', 'Vergleiche mit Figur 1: Was fehlt noch, oder was ist zu viel? Das ist die feste Zahl.', 'Setze die Nummer der Figur für n ein. Rechne zuerst mal, dann plus oder minus.'], b: '7, 10, 13: immer 3 dazu, also 3 · n. Figur 1 hat 7, es fehlen noch 4. Term: 3 · n + 4. Figur 10: 3 · 10 + 4 = 34', k: 'Setze n = 1 in deinen Term ein. Es muss Figur 1 herauskommen.' },
+  g_h7_qu: { s: ['Schreibe auf, wie viel jedes Mal dazukommt. Wird der Zuwachs immer grösser?', 'Vergleiche mit den Quadratzahlen 1, 4, 9, 16, 25. Ist es gleich viel, etwas mehr oder etwas weniger?', 'n² heisst n · n. Rechne das zuerst, dann plus oder minus.'], b: '3, 6, 11, 18: immer 2 mehr als 1, 4, 9, 16. Term: n² + 2. Figur 10: 10 · 10 + 2 = 102', k: 'Teste einen Term immer mit drei Figuren. Zwei genügen nicht.' },
+  g_h7_te: { s: ['x ist ein Platzhalter für eine Zahl. Setze die Zahl dort ein, wo x steht.', 'Schreibe die ganze Rechnung auf, bevor du rechnest.', 'Klammer zuerst, dann mal, dann plus oder minus.'], b: '3 · x + 4 für x = 5: 3 · 5 + 4 = 15 + 4 = 19', k: 'Willst du einen Term prüfen? Setze eine einfache Zahl wie 10 ein und schau, ob es stimmt.' },
   g_figurenfolge: { s: ['Wie viele Plättchen kommen pro Figur dazu? Das gehört vor das n.', 'Wie viele sind es bei «Figur 0»? Das ist die Zahl ohne n.'], b: '4, 7, 10: + 3 pro Figur, Term 3n + 1', k: 'Setze n = 1 in deinen Term ein und prüfe.' },
   g_terme_vereinf: { s: ['Fasse alle Glieder mit x zusammen.', 'Fasse alle Zahlen zusammen.', 'Minus vor einer Klammer: Alle Vorzeichen in der Klammer drehen.'], b: '3x + 5 − x + 2 = 2x + 7', k: 'Kontrolle: Setze x = 1 ein, beide Terme müssen gleich sein.' },
   g_ausmult: { s: ['Multipliziere die Zahl vor der Klammer mit jedem Glied in der Klammer.', 'Zwei Klammern: jedes Glied mit jedem.'], b: '4(x − 3) = 4x − 12', k: 'Rechteckmodell: Länge mal Breite in Teilflächen.' },
@@ -5033,9 +5394,9 @@ const CURRICULUM = {
     { lu: 'H', title: 'Situation, Muster, Term', lz: { G: 'Zahlen- und Figurenfolgen fortsetzen, linear wachsende Folgen mit Tabellen und Termen beschreiben, Terme auswerten.', E: 'Quadratisch wachsende Folgen untersuchen, gleichwertige Terme erkennen, Angebote mit Termen vergleichen.', F: 'Fremde Terme beurteilen und eigene Figurenfolgen erfinden.' },
       ex: [['folge', 'Zahlenfolgen verschieden darstellen', 'g_h7_folge', 'Zuordnen, fortsetzen, vergleichen', { leicht: true, bloom: bl('G: g_h7_folge_luecke#1 g_h7_folge_regel#2 g_h7_folge_zuordnen#2 | E: g_h7_folge_stelle@E#3 g_h7_folge_situation@E#3 g_h7_folge_vergleich#4 fehler:g_h7_folge_stelle@E#4 fehler:g_h7_folge_situation@E#4 | F: tf3:g_h7_folge_tf#5 g_h7_folge_zwei#4 urteil:g_h7_folge_zwei#5 g_h7_folge_open#6 g_h7_folge_muster@F#4') }],
         ['bauen', 'Figurenfolgen bauen', 'g_h7_bauen', 'Figuren weiterbauen und berechnen', { leicht: true, bloom: bl('G: g_h7_bauen_weiter#1 g_h7_bauen_regel#2 g_h7_bauen_bild#2 g_h7_bauen_zuordnen#2 | E: g_h7_bauen_gross@E#3 g_h7_bauen_vorrat#3 g_h7_bauen_rechnung#4 fehler:g_h7_bauen_gross@E#4 | F: tf3:g_h7_bauen_tf#5 g_h7_bauen_zwei#4 g_h7_bauen_reihe#4 urteil:g_h7_bauen_reihe#5 g_h7_bauen_open#6') }],
-        ['figuren', 'Linear wachsende Figurenfolgen', 'g_figurenfolge', 'Tabelle und Term', { bloom: bl('G: g_figurenfolge@G#1 | E: g_figurenfolge@E#3 fehler:g_figurenfolge@E#4 g_term_match@E#4 | F: g_figurenfolge@F#4 urteil:g_figurenfolge@F#5 g_h7_open#6') }],
-        ['quadratisch', 'Quadratisch wachsende Folgen', 'g_figurenfolge', 'Quadratzahlen und mehr', { bloom: bl('E: g_h7_quadrat@E#4 | F: g_h7_quadrat@F#4 urteil:g_h7_quadrat@F#5') }],
-        ['einsetzen', 'Terme bauen und auswerten', 'g_term_einsetzen', 'Werte einsetzen', { bloom: bl('G: g_term_einsetzen@G#1 | E: g_term_einsetzen@E#3 fehler:g_term_einsetzen@E#4 | F: g_term_einsetzen@F#4 urteil:g_term_einsetzen@F#5 g_j7_open#6') }],
+        ['figuren', 'Linear wachsende Figurenfolgen', 'g_h7_lin', 'Terme lesen, finden und anwenden', { leicht: true, bloom: bl('G: g_h7_lin_wert#1 g_h7_lin_teile#2 g_h7_lin_term#2 g_h7_lin_zuordnen#2 | E: g_h7_lin_tabelle#3 g_h7_lin_rueck#3 g_h7_lin_passt#4 g_h7_lin_sicht#4 g_h7_lin_gleich#4 fehler:g_h7_lin_gross#4 fehler:g_h7_lin_rueck#4 | F: tf3:g_h7_lin_tf#5 g_h7_lin_zwei#4 g_h7_lin_mehr#4 g_h7_lin_paar#4 urteil:g_h7_lin_mehr#5 g_h7_lin_open#6') }],
+        ['quadratisch', 'Quadratisch wachsende Folgen', 'g_h7_qu', 'Quadratzahlen und mehr', { leicht: true, bloom: bl('G: g_h7_qu_weiter#1 g_h7_qu_zahlen#1 g_h7_qu_zuwachs#2 g_h7_qu_erkennen#2 | E: g_h7_qu_wert#3 g_h7_qu_reihen#3 g_h7_qu_rueck#3 g_h7_qu_passt#4 g_h7_qu_vergleich#4 fehler:g_h7_qu_wert#4 fehler:g_h7_qu_rueck#4 | F: tf3:g_h7_qu_tf#5 g_h7_qu_summe#4 g_h7_qu_treppe#4 g_h7_qu_term#4 g_h7_qu_neu#4 urteil:g_h7_qu_neu#5 g_h7_qu_open#6') }],
+        ['einsetzen', 'Terme bauen und auswerten', 'g_h7_te', 'Einsetzen, übersetzen, erfinden', { leicht: true, bloom: bl('G: g_h7_te_wert#1 g_h7_te_tabelle#1 g_h7_te_worte#2 g_h7_te_bauen#2 | E: g_h7_te_klammer#3 g_h7_te_suche#3 g_h7_te_anleitung#4 g_h7_te_regel#4 g_h7_te_ergaenzen#4 fehler:g_h7_te_klammer#4 fehler:g_h7_te_suche#4 | F: tf3:g_h7_te_tf#5 g_h7_te_kette#4 g_h7_te_trick#4 g_h7_te_gleich#4 urteil:g_h7_te_gleich#5 g_h7_te_open#6') }],
         ['angebote', 'Angebote vergleichen', 'g_term_einsetzen', 'Mit Termen entscheiden', { bloom: bl('E: g_h7_angebote@E#4 | F: g_h7_angebote@F#4 urteil:g_h7_angebote@F#5') }]] },
     { lu: 'J', title: 'Terme umformen', lz: { G: 'Gleichartige Glieder zusammenfassen, Klammern mit dem Distributivgesetz auflösen, Umfang und Fläche mit Termen beschreiben.', E: 'Gleichwertigkeit von Termen zeigen, Terme interpretieren, magische Quadrate untersuchen.', F: 'Termumformungen beurteilen und Terme mit Bedingungen erfinden.' },
       ex: [['vereinfachen', 'Variablen addieren und zusammenfassen', 'g_terme_vereinf', 'Gleichartige Glieder', { bloom: bl('G: g_terme_vereinf@G#1 g_term_match@G#2 | E: g_terme_vereinf@E#3 g_term_match@E#4 | F: g_terme_vereinf@F#4 tf3:g_j7_tf#5') }],
@@ -5790,6 +6151,7 @@ function probeWhy(eq, x) {
 function diagnose(q) {
   try {
     if (q.type === 'choice') return (q.optWhy && q.optWhy[session.choice]) || '';
+    if (q.kind === 'match' && q.mwhy) { const i = q.ans.vs.findIndex((v, k) => +inputVal(k) !== v); return i < 0 ? '' : `Nummer ${i + 1} stimmt noch nicht. ${q.mwhy(q.labels[q.ans.vs[i]], q.labels[+inputVal(i)])}`; } // mwhy(richtig, gewählt)
     if (q.type === 'num' && !q.kind) { const x = parseNum(inputVal('a')); if (isNaN(x)) return '';
       return diagErr(q.err, x) || (q.probe ? probeWhy(q.probe, x) : '') || q.tip || numWhy(q, x, q.ans.v); }
     if (q.type === 'frac' && q.ans.mode !== 'num') { const n = parseNum(inputVal('n')), d = parseNum(inputVal('d')); if (!isInt(n) || !isInt(d) || d === 0) return '';
