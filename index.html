@@ -23,10 +23,11 @@
 :root {
   color-scheme: light;
   --bg: #f6f7f9; --surface: #ffffff; --surface-2: #f1f3f6; --line: #e4e7ec; --line-2: #d0d5dd;
-  --text: #15181e; --muted: #5d6573; --faint: #98a1ae;
+  --text: #15181e; --muted: #5d6573; --faint: #697282;
   --accent: #2f4b7c; --accent-2: #233a63; --accent-soft: #eaf0f8; --focus: rgba(47, 75, 124, .22);
   --ok: #1d7a46; --ok-soft: #e7f5ec; --bad: #b42318; --bad-soft: #fdeceb; --warn: #9a6700; --warn-soft: #fff6dd;
   --G: #b7860b; --G-soft: #fdf4dc; --E: #2b8a3e; --E-soft: #e6f4ea; --F: #1864ab; --F-soft: #e5eff9;
+  --G-text: #7a5800; --E-text: #1f6b2e; /* dunklere Töne für Buchstaben auf hellem Grund */
   --r: 14px; --r-sm: 10px; --r-xs: 7px;
   --sh: 0 1px 2px rgba(16, 24, 40, .05);
   --sh-2: 0 1px 3px rgba(16, 24, 40, .08), 0 6px 16px rgba(16, 24, 40, .06);
@@ -37,16 +38,16 @@ html { -webkit-text-size-adjust: 100%; }
 body { font-family: var(--font); background: var(--bg); color: var(--text); font-size: 15px; line-height: 1.5; min-height: 100vh; font-feature-settings: 'cv11', 'ss01'; }
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
-:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
 /* ---------- Topbar ---------- */
 .topbar { position: sticky; top: 0; z-index: 50; background: rgba(255, 255, 255, .92); backdrop-filter: saturate(1.4) blur(8px); border-bottom: 1px solid var(--line); }
 .topbar-in { max-width: 1120px; margin: 0 auto; height: 60px; padding: 0 20px; display: flex; align-items: center; gap: 18px; }
-.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; letter-spacing: -.01em; cursor: pointer; user-select: none; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; letter-spacing: -.01em; cursor: pointer; user-select: none; border: 0; background: none; padding: 5px 0; border-radius: 9px; }
 .brand-mark { width: 30px; height: 30px; border-radius: 9px; background: var(--accent); color: #fff; display: grid; place-items: center; font-size: 16px; font-weight: 700; }
 .nav { display: flex; gap: 4px; margin-left: 8px; }
-.nav button { border: 0; background: none; padding: 7px 12px; border-radius: 8px; color: var(--muted); font-weight: 500; font-size: 14px; }
+.nav button { border: 0; background: none; padding: 9px 12px; border-radius: 8px; color: var(--muted); font-weight: 500; font-size: 14px; }
 .nav button:hover { background: var(--surface-2); color: var(--text); }
 .nav button.active { color: var(--accent); background: var(--accent-soft); }
 .top-right { margin-left: auto; display: flex; align-items: center; gap: 12px; font-size: 14px; }
@@ -55,7 +56,7 @@ button { cursor: pointer; }
 .chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); font-size: 12px; font-weight: 600; color: var(--muted); }
 .xp { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; color: var(--accent); font-size: 13px; }
 .xp svg { width: 14px; height: 14px; }
-.btn-text { border: 0; background: none; color: var(--muted); font-size: 14px; padding: 6px 8px; border-radius: 8px; }
+.btn-text { border: 0; background: none; color: var(--muted); font-size: 14px; padding: 8px; border-radius: 8px; }
 .btn-text:hover { color: var(--text); background: var(--surface-2); }
 
 /* ---------- Layout ---------- */
@@ -72,7 +73,7 @@ h3 { font-size: 16px; font-weight: 600; }
 .section { margin-top: 36px; }
 .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
 .section-head p { color: var(--muted); font-size: 14px; }
-.back { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 14px; border: 0; background: none; padding: 4px 0; margin-bottom: 14px; }
+.back { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 14px; border: 0; background: none; padding: 7px 0; margin-bottom: 8px; }
 .back:hover { color: var(--text); }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--sh); }
 
@@ -86,7 +87,7 @@ h3 { font-size: 16px; font-weight: 600; }
 .btn-ghost { background: transparent; color: var(--muted); }
 .btn-ghost:hover { background: var(--surface-2); color: var(--text); }
 .btn-danger { background: var(--bad); color: #fff; }
-.btn-sm { height: 32px; padding: 0 12px; font-size: 13px; border-radius: 8px; }
+.btn-sm { height: 36px; padding: 0 12px; font-size: 13px; border-radius: 8px; }
 .btn-lg { height: 48px; padding: 0 22px; font-size: 15px; }
 .btn-block { width: 100%; }
 .btn[disabled] { opacity: .45; cursor: not-allowed; }
@@ -94,7 +95,7 @@ h3 { font-size: 16px; font-weight: 600; }
 .field { margin-bottom: 14px; }
 .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
 .input, .select { width: 100%; height: 44px; padding: 0 14px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--surface); font-size: 15px; transition: border-color .12s, box-shadow .12s; }
-.select { height: 38px; font-size: 14px; padding: 0 10px; width: auto; min-width: 150px; }
+.select { height: 40px; font-size: 14px; padding: 0 10px; width: auto; min-width: 150px; }
 .input:focus, .select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--focus); }
 .error { color: var(--bad); font-size: 13px; margin-top: 6px; display: none; }
 
@@ -153,9 +154,9 @@ h3 { font-size: 16px; font-weight: 600; }
 .seg button { border: 0; background: none; padding: 7px 14px; border-radius: 9px; font-weight: 600; font-size: 13.5px; color: var(--muted); display: inline-flex; align-items: center; gap: 8px; }
 .seg button:hover { color: var(--text); }
 .seg button.on { background: var(--surface); color: var(--text); box-shadow: var(--sh-2); }
-.seg.sm button { padding: 5px 11px; font-size: 13px; }
+.seg.sm button { padding: 7px 11px; font-size: 13px; }
 .lt { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; font-size: 12px; font-weight: 700; flex: none; }
-.lt.G { background: var(--G-soft); color: var(--G); } .lt.E { background: var(--E-soft); color: var(--E); } .lt.F { background: var(--F-soft); color: var(--F); }
+.lt.G { background: var(--G-soft); color: var(--G-text); } .lt.E { background: var(--E-soft); color: var(--E-text); } .lt.F { background: var(--F-soft); color: var(--F); }
 .exlist { margin-top: 16px; display: flex; flex-direction: column; gap: 10px; }
 .ex { padding: 14px 16px; display: grid; grid-template-columns: 34px minmax(0, 1fr) 190px auto; gap: 14px; align-items: center; }
 .ex .num { width: 30px; height: 30px; border-radius: 50%; background: var(--surface-2); display: grid; place-items: center; font-size: 13px; font-weight: 600; color: var(--muted); }
@@ -283,8 +284,9 @@ sup .ans { vertical-align: baseline; }
 .conn { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
 .conn::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--faint); }
 .conn.on::before { background: var(--ok); }
-.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin: 22px 0 20px; overflow-x: auto; }
-.tabs button { border: 0; background: none; padding: 10px 14px; font-weight: 600; font-size: 14px; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin: 22px 0 20px; overflow-x: auto; overflow-y: hidden; }
+.tabs button { border: 0; background: none; padding: 10px 14px; font-weight: 600; font-size: 14px; color: var(--muted); border-bottom: 2px solid transparent; white-space: nowrap; }
+.tabs button:focus-visible { outline-offset: -3px; }
 .tabs button:hover { color: var(--text); }
 .tabs button.on { color: var(--accent); border-bottom-color: var(--accent); }
 .dsec { display: none; } .dsec.on { display: block; }
@@ -322,8 +324,8 @@ table.dt tbody tr { cursor: pointer; } table.dt tbody tr:hover { background: var
 .tg .sw::after { content: ''; position: absolute; left: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .2); transition: transform .15s; }
 .tg input:checked + .sw { background: var(--accent); }
 .tg input:checked + .sw::after { transform: translateX(16px); }
-.tg input:focus-visible + .sw { box-shadow: 0 0 0 3px var(--focus); }
-.chev { border: 0; background: none; width: 30px; height: 30px; border-radius: 8px; color: var(--muted); display: grid; place-items: center; }
+.tg input:focus-visible + .sw { outline: 3px solid var(--accent); outline-offset: 2px; }
+.chev { border: 0; background: none; width: 36px; height: 36px; border-radius: 8px; color: var(--muted); display: grid; place-items: center; }
 .chev:hover { background: var(--surface-2); }
 .chev svg { width: 16px; height: 16px; transition: transform .15s; }
 .ucard.open .chev svg { transform: rotate(180deg); }
@@ -381,7 +383,7 @@ table.dt tbody tr { cursor: pointer; } table.dt tbody tr:hover { background: var
 .nl { width: 100%; max-width: 660px; border: 2px solid transparent; border-radius: 12px; padding: 4px; }
 .nl.ok { border-color: var(--ok); background: var(--ok-soft); } .nl.bad { border-color: var(--bad); background: var(--bad-soft); }
 .nlsvg { width: 100%; height: auto; display: block; cursor: crosshair; touch-action: manipulation; }
-.nlsvg:focus { outline: none; } .nlsvg:focus-visible { outline: 3px solid var(--focus); border-radius: 8px; }
+.nlsvg:focus { outline: none; } .nlsvg:focus-visible { outline: 3px solid var(--accent); border-radius: 8px; }
 .nlax { stroke: #3d4452; stroke-width: 2; } .nlarr { fill: none; stroke: #3d4452; stroke-width: 2; }
 .nlmaj { stroke: #3d4452; stroke-width: 2; } .nlmin { stroke: #9aa1ae; stroke-width: 1.4; }
 .nltx { font-size: 15px; fill: #3d4452; font-family: var(--font); font-weight: 500; }
@@ -618,7 +620,7 @@ mark { background: #ffe58a; color: inherit; border-radius: 4px; padding: 0 3px; 
 .hitem { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; min-height: 44px; text-align: left; padding: 10px 12px; border: 0; border-radius: var(--r-xs); background: none; color: var(--text); font: inherit; cursor: pointer; }
 .hitem b { font-weight: 600; }
 .hitem span { font-size: .85em; color: var(--muted); }
-.hitem:hover:not([disabled]), .hitem:focus-visible { background: var(--surface-2); outline: none; }
+.hitem:hover:not([disabled]), .hitem:focus-visible { background: var(--surface-2); } .hitem:focus-visible { outline-offset: -3px; }
 .hitem[disabled] { opacity: .5; cursor: not-allowed; }
 .diag { font-weight: 600; }
 
@@ -673,13 +675,41 @@ details.lz[open] summary { margin-bottom: 6px; }
 .nudge { display: block; margin-top: 6px; font-weight: 600; }
 .vwater { fill: #cfe5f7; stroke: #8bbbe0; stroke-width: 1.5; }
 .vgl { stroke: #e3e7ee; stroke-width: 1; }
+
+/* Aufgabe: «Prüfen» bleibt immer sichtbar, Rückmeldungen verstecken sich nicht dahinter */
+#xActs { position: sticky; bottom: 0; z-index: 20; margin: 18px -12px -14px; padding: 12px 12px 14px; background: var(--surface); }
+#xActs.mehr { box-shadow: 0 -1px 0 var(--line-2), 0 -10px 14px -8px rgba(16, 24, 40, .16); }
+.xmehr { display: none; margin-left: auto; } #xActs.mehr .xmehr { display: inline-flex; }
+#xProblem .ans, #xProblem .msel, #xProblem .choice, #xFb, #xHint, #xExplain, #xWay { scroll-margin: 80px 0 100px; }
+@media (max-height: 760px) and (min-width: 601px) { /* niedrige Laptop-Fenster: weniger Abstand, kleinere Bilder */
+  #pEx { padding-top: 16px; } #pEx .xtop { margin-bottom: 8px; } #pEx .dots { margin-bottom: 12px; }
+  #pEx .xcard { padding: 20px 32px 24px; } #pEx .prompt { line-height: 1.55; } #pEx .problem { margin-top: 14px; gap: 14px; }
+  #pEx .prompt .ln + .ln { margin-top: 0; } #pEx .prompt .ln.frage { margin-top: 4px; }
+  #pEx .vfig { margin: 2px 0 6px; } #xProblem .vfig .vsvg { max-height: max(46vh, 290px); }
+}
+@media (max-height: 760px) and (min-width: 1000px) { /* Graph links, Antworten rechts daneben */
+  #pEx { max-width: 960px; }
+  #xProblem:has(> .vfig .h7ang) { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); gap: 14px 24px; align-items: center; } #xProblem:has(> .vfig .h7ang) .ansline { gap: 10px; } #xProblem:has(> .vfig .h7ang) > .vfig { grid-column: 1; grid-row: 1 / span 6; } #xProblem:has(> .vfig .h7ang) > :not(.vfig) { grid-column: 2; }
+}
+/* Tabelle im Dashboard: Sortierung sichtbar und mit der Tastatur bedienbar */
+table.dt th { padding: 0; } table.dt th button { width: 100%; padding: 10px 12px; border: 0; background: none; font: inherit; color: inherit; text-align: left; white-space: nowrap; } table.dt th button:hover { color: var(--text); }
+table.dt th[aria-sort="ascending"], table.dt th[aria-sort="descending"] { color: var(--accent); }
+table.dt th[aria-sort="ascending"] button::after, table.dt th[aria-sort="descending"] button::after { content: ''; display: inline-block; margin-left: 6px; vertical-align: 2px; border: 4px solid transparent; }
+table.dt th[aria-sort="ascending"] button::after { border-bottom-color: currentColor; border-top-width: 0; } table.dt th[aria-sort="descending"] button::after { border-top-color: currentColor; border-bottom-width: 0; }
+table.dt td:nth-child(5), table.dt td:nth-child(6) { white-space: normal; min-width: 130px; } .ws-grid input[type=checkbox] { width: 18px; height: 18px; vertical-align: -4px; accent-color: var(--accent); }
+table.dt th button:focus-visible, table.dt tbody tr:focus-visible { outline-offset: -3px; }
+/* Geräte mit Touchscreen: grosse Tippflächen */
+@media (any-pointer: coarse) {
+  .btn, .btn-sm, .nav button, .back, .btn-text, .seg button, .seg.sm button, .select, .tabs button, .tg, .brand, .stp button, details.lz summary { min-height: 44px; }
+  .btn-sm, .chev, .stp button { min-width: 44px; } .chev { height: 44px; } .ws-grid input[type=checkbox] { width: 22px; height: 22px; }
+}
 </style>
 </head>
 <body>
 
 <header class="topbar">
   <div class="topbar-in">
-    <div class="brand" onclick="goStart()"><span class="brand-mark">∑</span><span>MathTrainer</span></div>
+    <button class="brand" onclick="goStart()" aria-label="MathTrainer, zur Startseite"><span class="brand-mark" aria-hidden="true">∑</span><span>MathTrainer</span></button>
     <nav class="nav" id="nav" style="display:none">
       <button data-nav="home" onclick="openHome()">Übersicht</button>
       <button data-nav="progress" onclick="openProgress()"><span class="hide-sm">Mein </span>Fortschritt</button>
@@ -748,7 +778,7 @@ details.lz[open] summary { margin-bottom: 6px; }
   <button class="back" onclick="openHome()">← Übersicht</button>
   <div class="thead"><div class="badge-lu" id="tBadge"></div><div><div class="kicker" id="tKicker"></div><h1 id="tTitle"></h1><p class="lead" id="tDesc"></p></div></div>
   <div class="levelbar">
-    <div class="seg" id="levelSeg" role="radiogroup" aria-label="Niveau">
+    <div class="seg" id="levelSeg" role="group" aria-label="Niveau">
       <button data-l="G" onclick="setLevel('G')"><span class="lt G">G</span><span class="lbl">Grundanspruch</span></button>
       <button data-l="E" onclick="setLevel('E')"><span class="lt E">E</span><span class="lbl">Erweitert</span></button>
       <button data-l="F" onclick="setLevel('F')"><span class="lt F">F</span><span class="lbl">Fortgeschritten</span></button>
@@ -836,15 +866,15 @@ details.lz[open] summary { margin-bottom: 6px; }
     <div class="dkpis" id="dKpis"></div>
     <div class="filters">
       <div class="seg sm" id="dMode"><button data-m="" class="on" onclick="setDashMode('')">Alle</button><button data-m="test" onclick="setDashMode('test')">Tests</button><button data-m="practice" onclick="setDashMode('practice')">Übungen</button></div>
-      <select class="select" id="fClass" onchange="renderResults()"></select>
-      <select class="select" id="fStudent" onchange="renderResults()"></select>
-      <select class="select" id="fTopic" onchange="renderResults()"></select>
-      <select class="select" id="fLevel" onchange="renderResults()"><option value="">Alle Niveaus</option><option>G</option><option>E</option><option>F</option></select>
+      <select class="select" aria-label="Klasse" id="fClass" onchange="renderResults()"></select>
+      <select class="select" aria-label="Schüler:in" id="fStudent" onchange="renderResults()"></select>
+      <select class="select" aria-label="Thema" id="fTopic" onchange="renderResults()"></select>
+      <select class="select" aria-label="Niveau" id="fLevel" onchange="renderResults()"><option value="">Alle Niveaus</option><option>G</option><option>E</option><option>F</option></select>
     </div>
     <div class="card twrap">
       <table class="dt"><thead><tr>
-        <th onclick="sortBy('date')">Datum</th><th onclick="sortBy('student')">Schüler:in</th><th onclick="sortBy('class')">Klasse</th><th onclick="sortBy('mode')">Typ</th>
-        <th onclick="sortBy('topic')">Thema</th><th onclick="sortBy('sub')">Übung</th><th onclick="sortBy('level')">Niveau</th><th onclick="sortBy('percent')">Richtig</th><th onclick="sortBy('grade')">Note</th><th onclick="sortBy('duration')">Zeit</th>
+        <th data-k="date"><button onclick="sortBy('date')">Datum</button></th><th data-k="student"><button onclick="sortBy('student')">Schüler:in</button></th><th data-k="class"><button onclick="sortBy('class')">Klasse</button></th><th data-k="mode"><button onclick="sortBy('mode')">Typ</button></th>
+        <th data-k="topic"><button onclick="sortBy('topic')">Thema</button></th><th data-k="sub"><button onclick="sortBy('sub')">Übung</button></th><th data-k="level"><button onclick="sortBy('level')">Niveau</button></th><th data-k="percent"><button onclick="sortBy('percent')">Richtig</button></th><th data-k="grade"><button onclick="sortBy('grade')">Note</button></th><th data-k="duration"><button onclick="sortBy('duration')">Zeit</button></th>
       </tr></thead><tbody id="dBody"></tbody></table>
       <div class="empty" id="dEmpty" style="display:none"><h3>Noch keine Resultate</h3><p>Sobald Schüler:innen üben oder Tests lösen, erscheinen die Resultate hier.</p></div>
     </div>
@@ -853,19 +883,19 @@ details.lz[open] summary { margin-bottom: 6px; }
 
   <div class="dsec" id="d-overview">
     <div class="filters">
-      <select class="select" id="oClass" onchange="renderOverview()"></select>
-      <select class="select" id="oTopic" onchange="renderOverview()"></select>
+      <select class="select" aria-label="Klasse" id="oClass" onchange="renderOverview()"></select>
+      <select class="select" aria-label="Thema" id="oTopic" onchange="renderOverview()"></select>
       <div class="seg sm" id="oMode"><button data-m="test" class="on" onclick="setOvMode('test')">Tests</button><button data-m="practice" onclick="setOvMode('practice')">Übungen</button><button data-m="" onclick="setOvMode('')">Alle</button></div>
     </div>
     <div class="card twrap" style="padding:12px" id="oWrap"></div>
-    <p class="note">Durchschnittsnote pro Schüler:in. Grün ab 4.5, gelb ab 4, rot darunter. Die Zahl unter der Note zeigt das Niveau.</p>
+    <p class="note" id="oNote"></p>
   </div>
 
   <div class="dsec" id="d-errors">
     <div class="filters">
-      <select class="select" id="eClass" onchange="renderErrors()"></select>
-      <select class="select" id="eTopic" onchange="renderErrors()"></select>
-      <select class="select" id="eDays" onchange="renderErrors()"><option value="14">Letzte 2 Wochen</option><option value="30" selected>Letzte 30 Tage</option><option value="0">Ganze Zeit</option></select>
+      <select class="select" aria-label="Klasse" id="eClass" onchange="renderErrors()"></select>
+      <select class="select" aria-label="Thema" id="eTopic" onchange="renderErrors()"></select>
+      <select class="select" aria-label="Zeitraum" id="eDays" onchange="renderErrors()"><option value="14">Letzte 2 Wochen</option><option value="30" selected>Letzte 30 Tage</option><option value="0">Ganze Zeit</option></select>
     </div>
     <div id="eList"></div>
     <p class="note">Die Plattform erkennt typische Fehler beim Üben und in Tests, zum Beispiel «Nenner addiert» oder «Komma verschoben». Häufige Fehlerbilder eignen sich als Einstieg in die nächste Lektion oder für eine Fördergruppe.</p>
@@ -881,13 +911,13 @@ details.lz[open] summary { margin-bottom: 6px; }
   </div>
 
   <div class="dsec" id="d-classes">
-    <div class="filters"><button class="btn btn-primary btn-sm" onclick="openAddStudents()">+ Schüler:innen erfassen</button><select class="select" id="sClass" onchange="renderClasses(true)"></select><button class="btn btn-secondary btn-sm" onclick="printCodes()">Codes drucken</button></div>
+    <div class="filters"><button class="btn btn-primary btn-sm" onclick="openAddStudents()">+ Schüler:innen erfassen</button><select class="select" aria-label="Klasse" id="sClass" onchange="renderClasses(true)"></select><button class="btn btn-secondary btn-sm" onclick="printCodes()">Codes drucken</button></div>
     <p class="small muted" style="margin:0 0 12px">Jede Schülerin und jeder Schüler meldet sich mit dem eigenen Code an. Behandle die Codes wie Passwörter. Wurde ein Code weitergegeben, erzeuge einen neuen: Der alte gilt dann nicht mehr, Resultate und XP bleiben erhalten.</p>
     <div class="card" id="cList"></div>
     <div class="card" style="margin-top:28px;padding:18px">
       <h3 style="color:var(--bad)">Daten löschen</h3>
       <p class="small muted" style="margin:4px 0 12px">Resultate einer Klasse oder alle Resultate endgültig löschen, zum Beispiel am Ende des Schuljahres. «Klasse ganz löschen» entfernt auch die Schüler:innen und ihre Codes.</p>
-      <div class="filters" style="margin:0"><select class="select" id="cDelClass"></select><button class="btn btn-secondary btn-sm" onclick="askDeleteClass()">Resultate der Klasse löschen</button><button class="btn btn-danger btn-sm" onclick="askRemoveClass()">Klasse ganz löschen</button><button class="btn btn-danger btn-sm" onclick="askDeleteAll()">Alle Resultate löschen</button></div>
+      <div class="filters" style="margin:0"><select class="select" aria-label="Klasse zum Löschen" id="cDelClass"></select><button class="btn btn-secondary btn-sm" onclick="askDeleteClass()">Resultate der Klasse löschen</button><button class="btn btn-danger btn-sm" onclick="askRemoveClass()">Klasse ganz löschen</button><button class="btn btn-danger btn-sm" onclick="askDeleteAll()">Alle Resultate löschen</button></div>
     </div>
   </div>
 
@@ -896,9 +926,9 @@ details.lz[open] summary { margin-bottom: 6px; }
       <h3>Arbeitsblatt erstellen</h3>
       <p class="small muted" style="margin:4px 0 16px">Erzeugt ein druckbares Blatt mit zufälligen Aufgaben (G, E, F) und einer Lösungsseite. Gut für Phasen ohne Laptop.</p>
       <div class="ws-grid">
-        <div class="field" style="margin:0"><label>Thema</label><select class="select" style="width:100%" id="wTopic" onchange="fillWsEx()"></select></div>
-        <div class="field" style="margin:0"><label>Übung</label><select class="select" style="width:100%" id="wEx"></select></div>
-        <div class="field" style="margin:0"><label>Aufgaben pro Niveau</label><select class="select" style="width:100%" id="wCount"><option>4</option><option selected>6</option><option>8</option></select></div>
+        <div class="field" style="margin:0"><label for="wTopic">Thema</label><select class="select" style="width:100%" id="wTopic" onchange="fillWsEx()"></select></div>
+        <div class="field" style="margin:0"><label for="wEx">Übung</label><select class="select" style="width:100%" id="wEx"></select></div>
+        <div class="field" style="margin:0"><label for="wCount">Aufgaben pro Niveau</label><select class="select" style="width:100%" id="wCount"><option>4</option><option selected>6</option><option>8</option></select></div>
         <div class="field" style="margin:0"><label>Niveaus</label><div style="display:flex;gap:14px;height:38px;align-items:center"><label class="small"><input type="checkbox" id="wG" checked> G</label><label class="small"><input type="checkbox" id="wE" checked> E</label><label class="small"><input type="checkbox" id="wF" checked> F</label></div></div>
         <div class="field" style="margin:0"><label>Aufteilung</label><div style="display:flex;gap:14px;min-height:38px;align-items:center"><label class="small"><input type="checkbox" id="wSep" checked> Jedes Niveau auf eigenem Blatt</label></div></div>
       </div>
@@ -909,15 +939,15 @@ details.lz[open] summary { margin-bottom: 6px; }
 </main>
 
 <!-- MODALS -->
-<div class="modal" id="mConfirm"><div class="modal-box"><h3 id="mcTitle"></h3><p id="mcText"></p><div class="modal-acts"><button class="btn btn-secondary" onclick="closeModal('mConfirm')">Abbrechen</button><button class="btn btn-danger" id="mcOk">Löschen</button></div></div></div>
-<div class="modal" id="mAddClass"><div class="modal-box">
+<div class="modal" id="mConfirm" role="dialog" aria-modal="true" aria-labelledby="mcTitle"><div class="modal-box"><h3 id="mcTitle"></h3><p id="mcText"></p><div class="modal-acts"><button class="btn btn-secondary" onclick="closeModal('mConfirm')">Abbrechen</button><button class="btn btn-danger" id="mcOk">Löschen</button></div></div></div>
+<div class="modal" id="mAddClass" role="dialog" aria-modal="true" aria-label="Schüler:innen erfassen"><div class="modal-box">
   <h3>Schüler:innen erfassen</h3><p>Jede Person bekommt automatisch einen persönlichen Code mit 8 Zeichen.</p>
   <div class="field" style="margin-top:16px"><label for="ncClass">Klasse</label><select class="select" style="width:100%" id="ncClass"></select></div>
   <div class="field"><label for="ncNames">Namen, eine Person pro Zeile</label><textarea class="input" id="ncNames" rows="8" style="width:100%;resize:vertical;font:inherit" placeholder="Lena Muster&#10;Noah Beispiel"></textarea>
     <p class="small muted" style="margin-top:6px">Vorname und Nachname mit Leerschlag trennen. Bei Doppelnamen einen Strichpunkt setzen («Anna Lea; Muster») oder die zwei Spalten aus Excel einfügen.</p><p class="error" id="ncErr"></p></div>
   <div class="modal-acts"><button class="btn btn-secondary" onclick="closeModal('mAddClass')">Abbrechen</button><button class="btn btn-primary" id="btnAddStud" onclick="addStudents()">Erfassen</button></div>
 </div></div>
-<div class="modal" id="mDetail"><div class="modal-box wide"><h3 id="mdTitle"></h3><p id="mdSub"></p><div class="details" id="mdBody"></div><div class="modal-acts"><button class="btn btn-secondary" onclick="closeModal('mDetail')">Schliessen</button></div></div></div>
+<div class="modal" id="mDetail" role="dialog" aria-modal="true" aria-labelledby="mdTitle"><div class="modal-box wide"><h3 id="mdTitle"></h3><p id="mdSub"></p><div class="details" id="mdBody"></div><div class="modal-acts"><button class="btn btn-secondary" onclick="closeModal('mDetail')">Schliessen</button></div></div></div>
 <div class="modal" id="mTour" role="dialog" aria-modal="true" aria-labelledby="tourTitle"><div class="modal-box tour">
   <div class="tour-ill" id="tourIll" aria-hidden="true"></div>
   <div class="small muted" id="tourStep"></div><h3 id="tourTitle"></h3><p id="tourText"></p>
@@ -5455,7 +5485,7 @@ Object.assign(THEORY, TH8);
 // bl('G: gen@G#1 gen2#2 | E: … | F: …') → { G: [['gen@G', 1], …], … }
 function bl(str) { const o = {}; str.split('|').forEach(part => { const m = part.trim().match(/^([GEF]):\s*(.*)$/); if (!m) return; o[m[1]] = m[2].trim().split(/\s+/).map(t => { const [spec, st] = t.split('#'); return [spec, +st || 3]; }); }); return o; }
 const exAvail = (e, L) => !e.bloom || !!e.bloom[L];
-const LU_COLORS = { A: '#31AFD7', B: '#31AFD7', C: '#AFBE36', D: '#AFBE36', E: '#AFBE36', F: '#ECC500', G: '#ECC500', H: '#D94C1B', J: '#D94C1B', K: '#0087BF', L: '#0087BF', M: '#70A3B5', N: '#70A3B5', O: '#70A3B5', P: '#ECC500', Q: '#ECC500', R: '#DA4268' };
+const LU_COLORS = { A: '#31AFD7', B: '#31AFD7', C: '#AFBE36', D: '#AFBE36', E: '#AFBE36', F: '#ECC500', G: '#ECC500', H: '#C4400F', J: '#C4400F', K: '#0078AA', L: '#0078AA', M: '#70A3B5', N: '#70A3B5', O: '#70A3B5', P: '#ECC500', Q: '#ECC500', R: '#CC3359' };
 const LU_COLORS_8 = Object.assign({}, LU_COLORS, { P: '#D49D2C', Q: '#D49D2C' });
 
 const CURRICULUM = {
@@ -5875,7 +5905,9 @@ const ICON = {
   chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>',
   pencil: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>',
 };
-function topicBadge(t) { return t.kind === 'lu' ? `<div class="badge-lu" style="background:${t.color}">${t.lu}</div>` : `<div class="badge-lu basis">${t.short}</div>`; }
+// Buchstabe auf der Themenfarbe: weiss oder dunkel, je nachdem, was besser lesbar ist
+function badgeText(hex) { const l = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4), L = .2126 * l[0] + .7152 * l[1] + .0722 * l[2]; return 1.05 / (L + .05) >= 4.5 ? '#fff' : '#15181e'; }
+function topicBadge(t) { return t.kind === 'lu' ? `<div class="badge-lu" style="background:${t.color};color:${badgeText(t.color)}">${t.lu}</div>` : `<div class="badge-lu basis">${t.short}</div>`; }
 
 // ==================== SITZUNG ====================
 let currentUser = null;           // Schüler:in: { code, firstName, lastName, class } · Lehrperson: { class: 'admin' }
@@ -5980,12 +6012,17 @@ async function openHome(force) {
   $('homeBadges').innerHTML = (studentData.badges || []).map(b => `<span class="bdg"><i>${b.icon}</i>${esc(b.name)}</span>`).join('');
   // Weiterüben
   const last = LS.get('mt_last_' + studentKey(), null);
-  const lt = last && TOPICS[last.topic]; const le = lt && lt.ex.find(e => e.id === last.ex);
-  $('homeContinue').innerHTML = (lt && le && isVisible(visCache, lt.id, currentUser.class)) ? `<div class="card continue" onclick="openTopic('${lt.id}')">${topicBadge(lt)}<div class="t"><div class="k">Weiterüben</div><div><b>${esc(le.name)}</b> <span class="muted">· ${esc(topicLabel(lt))}</span></div></div><span class="btn btn-secondary btn-sm">Öffnen</span></div>` : '';
+  const neu = rs.filter(r => TOPICS[r.topic]).reduce((b, r) => (!b || r.date > b.date ? r : b), null); // anderes Gerät: letztes Resultat statt lokaler Merker
+  const lx = last && TOPICS[last.topic] ? last : neu ? { topic: neu.topic, ex: neu.subtopic } : null;
+  const lt = lx && TOPICS[lx.topic]; const le = lt && lt.ex.find(e => e.id === lx.ex);
+  const start = visibleTopics().sort((a, b) => (b.kind === 'lu' && b.grade === g) - (a.kind === 'lu' && a.grade === g))[0];
+  const weiter = (t, k, txt) => `<div class="card continue" onclick="openTopic('${t.id}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openTopic('${t.id}')">${topicBadge(t)}<div class="t"><div class="k">${k}</div><div>${txt}</div></div><span class="btn btn-primary btn-sm">Öffnen</span></div>`;
+  $('homeContinue').innerHTML = (lt && le && isVisible(visCache, lt.id, currentUser.class)) ? weiter(lt, 'Weiterüben', `<b>${esc(le.name)}</b> <span class="muted">· ${esc(topicLabel(lt))}</span>`)
+    : start ? weiter(start, 'Hier kannst du beginnen', `<b>${esc(start.title)}</b> <span class="muted">· ${esc(topicLabel(start))}</span>`) : '';
   if (!LS.get('mt_tour_' + studentKey(), false)) setTimeout(startTour, 400);
   // Mischrunde: Wiederholen aus Lernumgebungen, die schon geübt wurden
   const rp = reviewPool(rs); const rTopics = [...new Set(rp.map(x => x.t.id))];
-  $('homeContinue').innerHTML += rTopics.length >= 2 ? `<div class="card continue review" onclick="startReview()" tabindex="0" onkeydown="if(event.key==='Enter')startReview()"><div class="badge-lu review-badge" aria-hidden="true">↻</div><div class="t"><div class="k">Mischrunde</div><div><b>Gemischt wiederholen</b> <span class="muted">· 10 Aufgaben aus ${rTopics.length} Lernumgebungen, die du schon geübt hast</span></div></div><span class="btn btn-primary btn-sm">Starten</span></div>` : '';
+  $('homeContinue').innerHTML += rTopics.length >= 2 ? `<div class="card continue review" onclick="startReview()" role="button" tabindex="0" onkeydown="if(event.key==='Enter')startReview()"><div class="badge-lu review-badge" aria-hidden="true">↻</div><div class="t"><div class="k">Mischrunde</div><div><b>Gemischt wiederholen</b> <span class="muted">· 10 Aufgaben aus ${rTopics.length} Lernumgebungen, die du schon geübt hast</span></div></div><span class="btn btn-secondary btn-sm">Starten</span></div>` : '';
   // Abschnitte
   const vis = visibleTopics();
   const card = t => { const p = topicProgress(rs, t); const sub = t.kind === 'lu' ? `${t.ex.length} Übung${t.ex.length > 1 ? 'en' : ''}${t.analog ? ' · teils im Heft' : ''}` : esc(t.desc);
@@ -6020,16 +6057,17 @@ async function openTopic(id) {
 }
 async function renderTopic() {
   const t = currentTopic; const rs = await myResults();
-  document.querySelectorAll('#levelSeg button').forEach(b => b.classList.toggle('on', b.dataset.l === currentLevel));
+  document.querySelectorAll('#levelSeg button').forEach(b => { b.classList.toggle('on', b.dataset.l === currentLevel); b.setAttribute('aria-pressed', b.dataset.l === currentLevel); });
   const hasBloom = t.ex.some(e => e.bloom);
   const ich = t.lz && t.lz[currentLevel] ? `<div class="ichkann">${ICON_TARGET}<span><b>Ich kann</b> ${esc(t.lz[currentLevel].replace(/\.$/, ''))}.</span></div>` : '';
   $('levelInfo').innerHTML = hasBloom ? `<div class="linfo ${currentLevel}">${levelTag(currentLevel)}<div><b>${LEVEL_NAMES[currentLevel]}</b><div class="small muted">${LEVEL_TEXT[currentLevel]}</div>${ich}</div></div>` : ich;
   const th = THEORY[t.id], thDone = th && LS.get('mt_theory_' + studentKey() + '_' + t.id, false);
   const avail = t.ex.filter(e => exAvail(e, currentLevel) && !e.mix), recE = avail.find(e => { const b = bestOf(rs, t.id, e.id, currentLevel); return !b || b.percent < 80; });
-  const recHTML = th && !thDone ? `<div class="card nextup"><div><div class="kicker">Als Nächstes</div><div class="name">Theorie: ${esc(th.title)}</div><div class="desc">Lies zuerst die kurze Theorie. Danach geht das Üben leichter.</div></div><button class="btn btn-primary" onclick="openTheory('${t.id}')">Theorie starten</button></div>`
+  const thN = th ? th.steps.filter(s => !(th.wege && currentLevel === 'G' && s.ab)).length : 0; // auf G fallen einzelne Schritte weg
+  const recHTML = th && !thDone ? `<div class="card nextup"><div><div class="kicker">Als Nächstes</div><div class="name">Theorie: ${esc(th.title)}</div><div class="desc">${thN} kurze Schritte zum Mitmachen. Danach geht das Üben leichter.</div></div><button class="btn btn-primary" onclick="openTheory('${t.id}')">Theorie starten</button></div>`
     : recE ? `<div class="card nextup"><div><div class="kicker">Als Nächstes</div><div class="name">${esc(recE.name)}</div><div class="desc">${bestOf(rs, t.id, recE.id, currentLevel) ? 'Hier kannst du dich noch verbessern.' : 'Diese Übung hast du auf diesem Niveau noch nicht gemacht.'}</div></div><button class="btn btn-primary" onclick="startPractice('${recE.id}')">Weiter üben</button></div>`
     : avail.length ? `<div class="card nextup done"><div><div class="kicker">Super</div><div class="name">Alle Übungen über 80 %</div><div class="desc">${currentLevel !== 'F' ? `Probiere das Niveau ${currentLevel === 'G' ? 'E' : 'F'} oder mache einen Test.` : 'Mache einen Test oder wiederhole eine Übung.'}</div></div>${currentLevel !== 'F' ? `<button class="btn btn-secondary" onclick="setLevel('${currentLevel === 'G' ? 'E' : 'F'}')">Zu ${currentLevel === 'G' ? 'E' : 'F'} wechseln</button>` : ''}</div>` : '';
-  $('exList').innerHTML = recHTML + (th ? `<div class="card ex theory"><div class="num">${thDone ? '✓' : 'i'}</div><div><div class="name">Theorie: ${esc(th.title)}</div><div class="desc">${esc(th.sub)} · ${th.steps.length} kurze Schritte zum Mitmachen</div></div><div class="best">${thDone ? 'Durchgearbeitet' : 'Empfohlen vor dem Üben'}<div class="bar"><i style="width:${thDone ? 100 : 0}%"></i></div></div><div class="acts"><button class="btn btn-primary btn-sm" onclick="openTheory('${t.id}')">${thDone ? 'Wiederholen' : 'Starten'}</button></div></div>` : '') + t.ex.map((e, i) => {
+  $('exList').innerHTML = recHTML + (thDone ? `<div class="card ex theory"><div class="num">✓</div><div><div class="name">Theorie: ${esc(th.title)}</div><div class="desc">${esc(th.sub)} · ${thN} kurze Schritte zum Mitmachen</div></div><div class="best">Durchgearbeitet<div class="bar"><i style="width:100%"></i></div></div><div class="acts"><button class="btn btn-primary btn-sm" onclick="openTheory('${t.id}')">Wiederholen</button></div></div>` : '') + t.ex.map((e, i) => {
     if (!exAvail(e, currentLevel)) { const lv0 = ['G', 'E', 'F'].find(l => exAvail(e, l)); return `<div class="card ex off"><div class="num">${i + 1}</div><div><div class="name">${esc(e.name)}</div><div class="desc">${esc(e.desc)}</div></div><div class="best">Im Lehrmittel ab Niveau ${lv0}</div><div class="acts"><button class="btn btn-secondary btn-sm" onclick="setLevel('${lv0}')">Zu ${lv0} wechseln</button></div></div>`; }
     const best = bestOf(rs, t.id, e.id, currentLevel); const bt = bestOf(rs, t.id, e.id, currentLevel, 'test');
     const un = isUnlocked(unlockCache, t.id, e.id, currentUser.class);
@@ -6037,7 +6075,7 @@ async function renderTopic() {
     return `<div class="card ex"><div class="num">${i + 1}</div>
       <div><div class="name">${esc(e.name)}</div><div class="desc">${esc(e.desc)}${e.calc ? `<span class="tag">${ICON.calc}Taschenrechner</span>` : ''}</div></div>
       <div class="best">${bestTxt}<div class="bar"><i style="width:${best ? best.percent : 0}%"></i></div></div>
-      <div class="acts">${EXPLAIN[e.gen] ? `<button class="btn btn-ghost btn-sm" onclick="showExplain('${e.id}')" title="Erklärung">?</button>` : ''}<button class="btn btn-primary btn-sm" onclick="startPractice('${e.id}')">Üben</button>
+      <div class="acts">${EXPLAIN[e.gen] ? `<button class="btn btn-ghost btn-sm" onclick="showExplain('${e.id}')" title="Erklärung" aria-label="Erklärung zu ${esc(e.name)}">?</button>` : ''}<button class="btn btn-primary btn-sm" onclick="startPractice('${e.id}')">Üben</button>
       <button class="btn btn-secondary btn-sm" ${un ? `onclick="startTest('${e.id}')"` : `onclick="toast('Der Test ist noch nicht freigeschaltet.')" title="Noch nicht freigeschaltet"`}>${un ? '' : `<span class="lock">${ICON.lock}</span>`}Test</button></div></div>`;
   }).join('');
 }
@@ -6159,7 +6197,8 @@ function showQuestion(q) {
     inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); ev.stopPropagation(); const nx = inputs[i + 1]; if (nx && !nx.value && inp.value) { nx.focus(); return; } submitAnswer(); } });
     inp.addEventListener('input', () => inp.classList.remove('bad', 'ok'));
   });
-  setTimeout(() => { if (inputs[0]) inputs[0].focus(); else { const c = document.querySelector('#xProblem .msel, #xProblem .nlsvg, #xProblem .ochip, .choice'); if (c) c.focus(); } }, 60);
+  window.scrollTo(0, 0); // jede Aufgabe beginnt oben; der Cursor steht schon im Feld, ohne dass die Seite springt
+  setTimeout(() => { const c = inputs[0] || document.querySelector('#xProblem .msel, #xProblem .nlsvg, #xProblem .ochip, #xProblem .choice'); if (c) c.focus({ preventScroll: true }); mehrUnten(); }, 60);
 }
 // Lesbarkeit: ein Satz pro Zeile, die Frage hervorgehoben; auf G zusätzlich alle Zahlen fett
 // «z. B.» und «6. Zahl» bleiben zusammen, damit Sätze nicht mitten drin umbrechen
@@ -6176,7 +6215,13 @@ function easyPrompt(el, level) {
   const list = []; while (w.nextNode()) list.push(w.currentNode);
   list.forEach(t => { if (!/\d/.test(t.nodeValue)) return; const span = document.createElement('span'); span.innerHTML = esc(t.nodeValue).replace(/(?<![\d\/.'])\d+(?:['.]\d+)*(?![\d\/])/g, m => `<b class="num">${m}</b>`); t.replaceWith(...span.childNodes); });
 }
-function toggleExplain() { $('xExplain').classList.toggle('show'); }
+// Liegt noch etwas hinter der Leiste mit «Prüfen»? Dann zeigt sie eine Linie und «Weiter unten».
+function mehrUnten() { const a = $('xActs'); if (!$('pEx').classList.contains('active')) return; const u = Math.max(...['xProblem', 'xFb', 'xHint', 'xExplain', 'xWay'].map(id => $(id).getBoundingClientRect().bottom)); a.classList.toggle('mehr', u > a.getBoundingClientRect().top + 4); }
+['scroll', 'resize'].forEach(e => window.addEventListener(e, mehrUnten, { passive: true }));
+new ResizeObserver(mehrUnten).observe(document.querySelector('#pEx .xcard'));
+const MEHR_BTN = '<button class="btn btn-secondary btn-sm xmehr" onclick="window.scrollBy({ top: innerHeight * .6 })">Weiter unten ↓</button>';
+function zeigen(id) { setTimeout(() => { const e = $(id); if (e.classList.contains('show')) e.scrollIntoView({ block: 'nearest' }); mehrUnten(); }, 80); }
+function toggleExplain() { $('xExplain').classList.toggle('show'); zeigen('xExplain'); }
 function setupWidgets(q) {
   const nl = document.querySelector('#xProblem .nl');
   if (nl) {
@@ -6207,11 +6252,11 @@ function renderActions() {
   const a = $('xActs'), p = session.mode === 'practice';
   if (session.state === 'done') {
     const last = p ? session.results.length >= BLOCK_SIZE : false;
-    a.innerHTML = `<button class="btn btn-primary btn-lg" id="btnNext" onclick="${last ? 'finishPractice()' : 'nextPractice()'}">${last ? 'Auswertung ansehen' : 'Nächste Aufgabe'}</button><span class="kbd">Enter ↵</span>`;
+    a.innerHTML = `<button class="btn btn-primary btn-lg" id="btnNext" onclick="${last ? 'finishPractice()' : 'nextPractice()'}">${last ? 'Auswertung ansehen' : 'Nächste Aufgabe'}</button><span class="kbd">Enter ↵</span>${MEHR_BTN}`;
     setTimeout(() => $('btnNext') && $('btnNext').focus(), 30); return;
   }
-  a.innerHTML = p ? `<button class="btn btn-primary btn-lg" onclick="submitAnswer()">Prüfen</button>${helpMenu()}`
-    : `<button class="btn btn-primary btn-lg" onclick="submitAnswer()">${session.idx + 1 >= TEST_QUESTION_COUNT ? 'Test abgeben' : 'Weiter'}</button><span class="kbd">Aufgabe ${session.idx + 1} von ${TEST_QUESTION_COUNT}</span>`;
+  a.innerHTML = p ? `<button class="btn btn-primary btn-lg" onclick="submitAnswer()">Prüfen</button>${helpMenu()}${MEHR_BTN}`
+    : `<button class="btn btn-primary btn-lg" onclick="submitAnswer()">${session.idx + 1 >= TEST_QUESTION_COUNT ? 'Test abgeben' : 'Weiter'}</button><span class="kbd">Aufgabe ${session.idx + 1} von ${TEST_QUESTION_COUNT}</span>${MEHR_BTN}`;
 }
 function inputVal(id) { const el = $('ans_' + id); return el ? el.value : ''; }
 function inputIds(q) { return [...q.html.matchAll(/id="ans_(\w+)"/g)].map(m => m[1]); }
@@ -6248,7 +6293,7 @@ function markInputs(ok) {
   if (session.q.kind === 'match' && !ok) session.q.ans.vs.forEach((v, i) => { const el = $('ans_' + i); if (el) el.classList.toggle('ok', +el.value === v); if (el) el.classList.toggle('bad', +el.value !== v); });
   if (session.q.type === 'choice') document.querySelectorAll('.choice').forEach(b => { b.classList.remove('ok', 'bad'); if (session.q.options[+b.dataset.i] === session.choice) b.classList.add(ok ? 'ok' : 'bad'); if (!ok && session.state === 'done' && session.q.options[+b.dataset.i] === session.q.ans.v) b.classList.add('ok'); });
 }
-function feedback(kind, html) { const f = $('xFb'); f.className = 'fb show ' + kind; f.innerHTML = html; }
+function feedback(kind, html) { const f = $('xFb'); f.className = 'fb show ' + kind; f.innerHTML = html; zeigen('xFb'); }
 let submitting = false;
 // ---------- Fehlerdiagnose: erkennt typische Fehler und gibt eine gezielte Rückmeldung ----------
 function diagErr(list, x) { const e = (list || []).find(e => Math.abs(e.v - x) < 1e-9 * Math.max(1, Math.abs(x))); return e ? e.why : ''; }
@@ -6364,7 +6409,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeHelp(
 function hintBtn() { const h = session.hints || 0; return h >= 2 ? '' : `<button class="btn btn-ghost" onclick="showHint()">${h === 0 ? 'Hinweis 1' : 'Hinweis 2 <span class="muted small">(½ Punkt)</span>'}</button>`; }
 function renderHints() { const q = session.q, h = session.hints || 0; if (!h) { $('xHint').classList.remove('show'); return; }
   $('xHintText').innerHTML = `<div class="hstep"><div class="hlab">Hinweis 1 · Denkansatz</div><div>${q.hint || 'Lies die Aufgabe nochmals genau. Was ist gegeben, was ist gesucht?'}</div></div>` + (h >= 2 ? `<div class="hstep"><div class="hlab">Hinweis 2 · Erster Schritt</div><div>${mathText(hint2Of(q))}</div></div>` : '');
-  $('xHint').classList.add('show'); }
+  $('xHint').classList.add('show'); zeigen('xHint'); }
 function showHint() { if (!session || session.state === 'done') return; session.hints = Math.min(2, (session.hints || 0) + 1); renderHints(); renderActions(); }
 function revealSolution() {
   if (!session || session.state === 'done') return; const q = session.q;
@@ -6409,11 +6454,11 @@ async function finishTest() {
 }
 function showResult(r, newBadges) {
   show('pResult'); const test = r.mode === 'test';
-  $('rVal').innerHTML = `${fmtG(r.grade)}<small>Note</small>`;
-  const ring = $('rRing'); ring.style.stroke = r.grade >= 4.5 ? 'var(--ok)' : r.grade >= 4 ? '#e3a008' : 'var(--bad)'; ring.style.strokeDashoffset = 326.7; setTimeout(() => { ring.style.strokeDashoffset = 326.7 * (1 - r.percent / 100); }, 60);
+  $('rVal').innerHTML = test ? `${fmtG(r.grade)}<small>Note</small>` : `${r.score}<small>von ${r.total} richtig</small>`; // Noten gibt es nur beim Test
+  const ring = $('rRing'); ring.style.stroke = !test ? (r.percent >= 70 ? 'var(--ok)' : 'var(--accent)') : r.grade >= 4.5 ? 'var(--ok)' : r.grade >= 4 ? '#e3a008' : 'var(--bad)'; ring.style.strokeDashoffset = 326.7; setTimeout(() => { ring.style.strokeDashoffset = 326.7 * (1 - r.percent / 100); }, 60);
   $('rTitle').textContent = r.percent >= 90 ? 'Ausgezeichnet!' : r.percent >= 70 ? 'Gut gemacht!' : r.percent >= 50 ? 'Auf gutem Weg.' : 'Dranbleiben lohnt sich.';
   $('rSub').innerHTML = `${esc(currentEx.name)} · ${levelTag(r.level)} ${LEVEL_NAMES[r.level]} · ${test ? 'Kurztest' : 'Übung'}${test ? ` · +${r._xp} XP` : ''}`;
-  $('rStats').innerHTML = `<div><div class="v">${r.score}/${r.total}</div><div class="l">Punkte</div></div><div><div class="v">${r.percent} %</div><div class="l">richtig</div></div><div><div class="v">${fmtTime(r.duration)}</div><div class="l">Zeit</div></div>`;
+  $('rStats').innerHTML = `${test ? `<div><div class="v">${r.score} von ${r.total}</div><div class="l">Punkte</div></div>` : ''}<div><div class="v">${r.percent} %</div><div class="l">richtig</div></div><div><div class="v">${fmtTime(r.duration)}</div><div class="l">Zeit</div></div>`;
   $('rBadges').innerHTML = (newBadges || []).map(b => `<span class="bdg new"><i>${b.icon}</i>Neu: ${esc(b.name)}</span>`).join('');
   let reco = '';
   if (r.percent >= 90 && r.level !== 'F') { const n = r.level === 'G' ? 'E' : 'F'; reco = `<div class="reco up"><span class="t"><b>Bereit für mehr?</b> Du hast ${r.percent} % gelöst. Probiere das Niveau ${n} (${LEVEL_NAMES[n]}).</span><button class="btn btn-primary btn-sm" onclick="setLevel('${n}');startPractice('${currentEx.id}')">${n} üben</button></div>`; }
@@ -6469,7 +6514,7 @@ async function renderProgress(force) {
 // ==================== DASHBOARD LEHRPERSON ====================
 let dashMode = '', ovMode = 'test', sortKey = 'date', sortAsc = false, dashCache = [];
 function dashTab(t) {
-  document.querySelectorAll('#dTabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  document.querySelectorAll('#dTabs button').forEach(b => { b.classList.toggle('on', b.dataset.t === t); b.setAttribute('aria-pressed', b.dataset.t === t); });
   document.querySelectorAll('.dsec').forEach(s => s.classList.toggle('on', s.id === 'd-' + t));
   ({ results: renderResults, overview: renderOverview, errors: renderErrors, unlock: renderUnlock, classes: renderClasses, sheet: renderSheet })[t]();
 }
@@ -6491,19 +6536,20 @@ async function renderResults(noReload) {
   fillSelect('fStudent', [...new Set(all.filter(r => !fC || r.class === fC).map(r => r.student))].sort().map(s => [s, s]), 'Alle Schüler:innen');
   fillSelect('fTopic', [...new Map(all.map(r => [r.topic, resTopicLabel(r)])).entries()].sort((a, b) => a[1].localeCompare(b[1])), 'Alle Themen');
   const rs = filteredResults();
-  const val = { date: r => r.date, student: r => r.student, class: r => r.class, mode: r => r.mode || 'test', topic: r => resTopicLabel(r), sub: r => r.subtopicName, level: r => r.level || 'E', percent: r => r.percent, grade: r => r.grade, duration: r => r.duration };
+  const val = { date: r => r.date, student: r => r.student, class: r => r.class, mode: r => r.mode || 'test', topic: r => resTopicLabel(r), sub: r => r.subtopicName, level: r => r.level || 'E', percent: r => r.percent, grade: r => (r.mode || 'test') === 'test' ? r.grade : 0, duration: r => r.duration };
   rs.sort((a, b) => { const x = val[sortKey](a), y = val[sortKey](b); return (x < y ? -1 : x > y ? 1 : 0) * (sortAsc ? 1 : -1); });
+  document.querySelectorAll('#d-results th[data-k]').forEach(h => { if (h.dataset.k === sortKey) h.setAttribute('aria-sort', sortAsc ? 'ascending' : 'descending'); else h.removeAttribute('aria-sort'); });
   const n = rs.length, tests = rs.filter(r => (r.mode || 'test') === 'test');
   const avg = a => a.length ? fmtG(a.reduce((s, r) => s + r.grade, 0) / a.length) : '–';
   $('dKpis').innerHTML = [[n, dashMode === 'test' ? 'Tests' : dashMode === 'practice' ? 'Übungsblöcke' : 'Einträge'], [new Set(rs.map(r => r.student)).size, 'Schüler:innen'], [avg(tests), 'Ø Note Tests'], [n ? Math.round(rs.reduce((s, r) => s + r.percent, 0) / n) + ' %' : '–', 'Ø richtig']].map(([v, l]) => `<div class="card kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('');
   $('dEmpty').style.display = n ? 'none' : 'block';
   $('dBody').innerHTML = rs.map(r => { const d = new Date(r.date), m = r.mode || 'test';
-    return `<tr onclick="showDetail('${esc(r.id)}')"><td>${d.toLocaleDateString('de-CH')} ${d.toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' })}</td><td>${esc(r.student)}</td><td>${esc(r.class)}</td><td><span class="mode ${m}">${m === 'test' ? 'Test' : 'Übung'}</span></td><td>${esc(resTopicLabel(r))}</td><td>${esc(r.subtopicName)}</td><td>${levelTag(r.level || 'E')}</td><td>${r.score}/${r.total} · ${r.percent} %</td><td><span class="grade ${gradeCls(r.grade)}">${fmtG(r.grade)}</span></td><td>${fmtTime(r.duration)}</td></tr>`; }).join('');
+    return `<tr tabindex="0" onclick="showDetail('${esc(r.id)}')" onkeydown="if(event.key==='Enter'){event.preventDefault();showDetail('${esc(r.id)}')}"><td>${d.toLocaleDateString('de-CH')} ${d.toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' })}</td><td>${esc(r.student)}</td><td>${esc(r.class)}</td><td><span class="mode ${m}">${m === 'test' ? 'Test' : 'Übung'}</span></td><td>${esc(resTopicLabel(r))}</td><td>${esc(r.subtopicName)}</td><td>${levelTag(r.level || 'E')}</td><td>${r.score} von ${r.total} · ${r.percent} %</td><td>${m === 'test' ? `<span class="grade ${gradeCls(r.grade)}">${fmtG(r.grade)}</span>` : '<span class="muted" title="Übungen haben keine Note">–</span>'}</td><td>${fmtTime(r.duration)}</td></tr>`; }).join('');
 }
 function showDetail(id) {
   const r = dashCache.find(x => x.id === id); if (!r) return;
   $('mdTitle').textContent = `${r.student} · ${r.subtopicName}`;
-  $('mdSub').innerHTML = `${esc(resTopicLabel(r))} · ${levelTag(r.level || 'E')} · ${(r.mode || 'test') === 'test' ? 'Kurztest' : 'Übung'} · ${new Date(r.date).toLocaleString('de-CH')} · Note ${fmtG(r.grade)} (${r.percent} %)`;
+  $('mdSub').innerHTML = `${esc(resTopicLabel(r))} · ${levelTag(r.level || 'E')} · ${(r.mode || 'test') === 'test' ? 'Kurztest' : 'Übung'} · ${new Date(r.date).toLocaleString('de-CH')} · ${(r.mode || 'test') === 'test' ? `Note ${fmtG(r.grade)}` : `${r.score} von ${r.total} richtig`} (${r.percent} %)`;
   $('mdBody').innerHTML = detailsHTML(r.details, true); openModal('mDetail');
 }
 async function renderOverview() {
@@ -6517,13 +6563,15 @@ async function renderOverview() {
   const colLabel = k => fT ? ((TOPICS[fT] && (TOPICS[fT].ex.find(e => e.id === k) || {}).name) || (rs.find(r => r.subtopic === k) || {}).subtopicName || k) : (TOPICS[k] ? (TOPICS[k].kind === 'lu' ? `${TOPICS[k].short} ${TOPICS[k].title}` : TOPICS[k].title) : resTopicLabel(rs.find(r => r.topic === k)));
   const cols = [...new Set(rs.map(colKey))].sort((a, b) => String(colLabel(a)).localeCompare(String(colLabel(b))));
   const studs = [...new Set(rs.map(r => r.student + '|' + r.class))].sort();
+  const nurTests = ovMode === 'test', wert = r => nurTests ? r.grade : r.percent, zeig = v => nurTests ? fmtG(v) : Math.round(v) + ' %', farbe = v => nurTests ? gradeCls(v) : pctCls(v);
+  $('oNote').textContent = nurTests ? 'Durchschnittsnote pro Schüler:in. Grün ab 4.5, gelb ab 4, rot darunter. Die Buchstaben unter der Note zeigen die Niveaus.' : 'Durchschnitt richtig gelöster Aufgaben in Prozent. Noten gibt es nur bei Tests. Die Buchstaben darunter zeigen die Niveaus.';
   let h = `<table class="heat"><thead><tr><th>Schüler:in</th>${cols.map(c => `<th>${esc(colLabel(c))}</th>`).join('')}<th>Ø</th></tr></thead><tbody>`;
   studs.forEach(sk => { const [s, k] = sk.split('|'); const mine = rs.filter(r => r.student === s && r.class === k); let tot = [];
     h += `<tr><td>${esc(s)} <span class="small muted">${esc(k)}</span></td>`;
-    cols.forEach(c => { const f = mine.filter(r => colKey(r) === c); if (!f.length) { h += '<td><span class="hc none">–</span></td>'; return; } const a = f.reduce((x, r) => x + r.grade, 0) / f.length; tot.push(a); const lv = [...new Set(f.map(r => r.level || 'E'))].join('');
-      h += `<td title="${f.length} Einträge, Niveau ${lv}"><span class="hc ${gradeCls(a)}">${fmtG(a)}</span><div class="small muted">${lv}</div></td>`; });
+    cols.forEach(c => { const f = mine.filter(r => colKey(r) === c); if (!f.length) { h += '<td><span class="hc none">–</span></td>'; return; } const a = f.reduce((x, r) => x + wert(r), 0) / f.length; tot.push(a); const lv = [...new Set(f.map(r => r.level || 'E'))].join('');
+      h += `<td title="${f.length} Einträge, Niveau ${lv}"><span class="hc ${farbe(a)}">${zeig(a)}</span><div class="small muted">${lv}</div></td>`; });
     const ta = tot.length ? tot.reduce((a, b) => a + b) / tot.length : null;
-    h += `<td>${ta ? `<span class="hc ${gradeCls(ta)}">${fmtG(ta)}</span>` : ''}</td></tr>`; });
+    h += `<td>${ta !== null ? `<span class="hc ${farbe(ta)}">${zeig(ta)}</span>` : ''}</td></tr>`; });
   $('oWrap').innerHTML = h + '</tbody></table>';
 }
 // ---------- Fehlerbilder: häufige erkannte Fehler pro Klasse und Thema ----------
@@ -6556,7 +6604,7 @@ async function renderUnlock() {
     return `<div class="card ucard" id="uc_${t.id}"><div class="ucard-h">${topicBadge(t)}<div class="t"><b>${esc(t.title)}</b><div class="s">${t.kind === 'lu' ? 'LU ' + t.lu + ' · ' : ''}${t.ex.length} Übungen · ${nTests} Test${nTests === 1 ? '' : 's'} frei${vg ? ' · über Jahrgang sichtbar' : ''}</div></div>
       <label class="tg"><input type="checkbox" ${v ? 'checked' : ''} onchange="toggleVis('${t.id}',this.checked)"><span class="sw"></span>Sichtbar</label>
       <button class="chev" onclick="document.getElementById('uc_${t.id}').classList.toggle('open')" aria-label="Tests anzeigen">${ICON.chev}</button></div>
-      <div class="ucard-b"><div class="urow"><span class="small muted">Alle Tests dieses Themas</span><label class="tg"><input type="checkbox" ${nTests === t.ex.length ? 'checked' : ''} onchange="toggleAllTests('${t.id}',this.checked)"><span class="sw"></span></label></div>
+      <div class="ucard-b"><div class="urow"><span class="small muted">Alle Tests dieses Themas</span><label class="tg"><input type="checkbox" ${nTests === t.ex.length ? 'checked' : ''} aria-label="Alle Tests freischalten" onchange="toggleAllTests('${t.id}',this.checked)"><span class="sw"></span></label></div>
       ${t.ex.map(e => `<div class="urow"><span>${esc(e.name)}</span><label class="tg"><input type="checkbox" ${unlockCache[`${t.id}_${e.id}_${target}`] === true ? 'checked' : ''} onchange="toggleTest('${t.id}','${e.id}',this.checked)"><span class="sw"></span>Test</label></div>`).join('')}</div></div>`; };
   const grp = (title, sub, ts, open) => `<div class="ugroup"><div class="ugroup-h"><div><h2>${title}</h2><p class="small muted">${sub}</p></div><div style="display:flex;gap:8px"><button class="btn btn-secondary btn-sm" onclick="bulkVis([${ts.map(t => `'${t.id}'`).join(',')}],true)">Alle sichtbar</button><button class="btn btn-ghost btn-sm" onclick="bulkVis([${ts.map(t => `'${t.id}'`).join(',')}],false)">Alle ausblenden</button></div></div>${open ? ts.map(ucard).join('') : `<details><summary class="small muted" style="cursor:pointer;margin-bottom:10px">Anzeigen</summary>${ts.map(ucard).join('')}</details>`}</div>`;
   const lu7 = Object.values(TOPICS).filter(t => t.kind === 'lu' && t.grade === 7), lu8 = Object.values(TOPICS).filter(t => t.kind === 'lu' && t.grade === 8), bas = Object.values(TOPICS).filter(t => t.kind === 'basis');
@@ -6631,7 +6679,7 @@ function exportCSV() {
   const rs = filteredResults(); if (!rs.length) { toast('Keine Resultate für den Export.'); return; }
   const q = v => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
   let csv = 'Datum;Schüler:in;Klasse;Typ;Thema;Übung;Niveau;Punkte;Total;Prozent;Note;Zeit (s)\n';
-  rs.forEach(r => { csv += [new Date(r.date).toLocaleDateString('de-CH'), r.student, r.class, (r.mode || 'test') === 'test' ? 'Test' : 'Übung', resTopicLabel(r), r.subtopicName, r.level || 'E', r.score, r.total, r.percent, fmtG(r.grade), r.duration].map(q).join(';') + '\n'; });
+  rs.forEach(r => { csv += [new Date(r.date).toLocaleDateString('de-CH'), r.student, r.class, (r.mode || 'test') === 'test' ? 'Test' : 'Übung', resTopicLabel(r), r.subtopicName, r.level || 'E', r.score, r.total, r.percent, (r.mode || 'test') === 'test' ? fmtG(r.grade) : '', r.duration].map(q).join(';') + '\n'; });
   const b = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' }); const u = URL.createObjectURL(b); const a = document.createElement('a'); a.href = u; a.download = 'mathtrainer_resultate.csv'; a.click(); URL.revokeObjectURL(u);
 }
 
@@ -6658,7 +6706,7 @@ function makeWorksheet() {
   [currentLevel, ctxGrade, currentMode] = keep;
   const css = `body{font-family:Calibri,'Segoe UI',Arial,sans-serif;color:#15181e;margin:0;padding:28px 34px;font-size:12pt}h1{font-size:18pt;margin:0}h2{font-size:13pt;margin:22px 0 6px;display:flex;align-items:center;gap:8px;border-bottom:1px solid #d0d5dd;padding-bottom:4px}h3{font-size:12pt;margin:16px 0 4px;display:flex;gap:8px;align-items:center}
   .head{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #2f4b7c;padding-bottom:8px}.meta{font-size:10pt;color:#5d6573}.name{margin-top:10px;font-size:11pt;color:#5d6573}
-  .lt{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:5px;font-size:10pt;font-weight:700}.lt.G{background:#fdf4dc;color:#b7860b}.lt.E{background:#e6f4ea;color:#2b8a3e}.lt.F{background:#e5eff9;color:#1864ab}
+  .lt{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:5px;font-size:10pt;font-weight:700}.lt.G{background:#fdf4dc;color:#7a5800}.lt.E{background:#e6f4ea;color:#1f6b2e}.lt.F{background:#e5eff9;color:#1864ab}
   .q{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid #eef0f3;break-inside:avoid}.qn{font-weight:700;width:22px;flex:none}.qp{margin-bottom:6px}.qh{display:flex;flex-direction:column;gap:6px}
   .math{font-size:13pt;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.ansline{display:flex;gap:8px;align-items:center}.unit{color:#5d6573}
   .blank{display:inline-block;min-width:70px;height:26px;border-bottom:1.5px solid #15181e}.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle}.frac>span:first-child{border-bottom:1.5px solid #15181e}.frac .blank{min-width:40px;height:20px;border:0}
@@ -6693,6 +6741,10 @@ let fracQueue = new Set(), fracRaf = 0;
 new MutationObserver(ms => { ms.forEach(m => m.addedNodes.forEach(n => fracQueue.add(n))); if (!fracRaf) fracRaf = requestAnimationFrame(() => { fracRaf = 0; const q = [...fracQueue]; fracQueue.clear(); q.forEach(n => { if (n.isConnected) prettyFrac(n); }); }); }).observe(document.body, { childList: true, subtree: true });
 
 // ==================== START ====================
+// Fenster (Modals): Tastatur springt beim Öffnen hinein, bleibt darin und kehrt beim Schliessen zurück
+document.querySelectorAll('.modal').forEach(m => { let vorher = null; const felder = () => [...m.querySelectorAll('button, input, select, textarea, summary')].filter(e => e.offsetParent && !e.disabled);
+  new MutationObserver(() => { const on = m.classList.contains('on'); if (on && !vorher) { vorher = document.activeElement || document.body; if (!m.contains(document.activeElement)) { const f = felder(); if (f.length) f[0].focus({ preventScroll: true }); } } else if (!on && vorher) { const v = vorher; vorher = null; if (v.isConnected && v.focus) v.focus({ preventScroll: true }); } }).observe(m, { attributes: true, attributeFilter: ['class'] });
+  m.addEventListener('keydown', ev => { if (ev.key !== 'Tab') return; const f = felder(), a = document.activeElement; if (!f.length) return; if (ev.shiftKey && a === f[0]) { ev.preventDefault(); f[f.length - 1].focus(); } else if (!ev.shiftKey && a === f[f.length - 1]) { ev.preventDefault(); f[0].focus(); } }); });
 document.addEventListener('keydown', ev => {
   if (ev.key === 'Escape') document.querySelectorAll('.modal.on').forEach(m => m.classList.remove('on'));
   if (ev.key === 'Enter' && session && session.state === 'done' && $('pEx').classList.contains('active') && !(ev.target && ev.target.tagName === 'BUTTON')) { ev.preventDefault(); submitAnswer(); }
