@@ -620,7 +620,8 @@ mark { background: #ffe58a; color: inherit; border-radius: 4px; padding: 0 3px; 
 .helpwrap { position: relative; display: inline-flex; }
 .btn-help { gap: 6px; }
 .btn-help .caret { font-size: .8em; }
-.helpmenu { display: none; position: absolute; left: 0; bottom: calc(100% + 8px); min-width: 270px; max-width: min(320px, calc(100vw - 40px)); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-sm); box-shadow: var(--sh-2); padding: 6px; z-index: 30; }
+.helpmenu { display: none; position: absolute; left: 0; bottom: calc(100% + 8px); width: max-content; min-width: 270px; max-width: min(420px, calc(100vw - 200px)); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-sm); box-shadow: var(--sh-2); padding: 6px; z-index: 30; max-height: var(--hmax, 60vh); overflow-y: auto; overscroll-behavior: contain; }
+.helpmenu.unten { bottom: auto; top: calc(100% + 8px); }
 .helpmenu.on { display: block; animation: pop .15s ease-out; }
 .hitem { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; min-height: 44px; text-align: left; padding: 10px 12px; border: 0; border-radius: var(--r-xs); background: none; color: var(--text); font: inherit; cursor: pointer; }
 .hitem b { font-weight: 600; }
@@ -647,7 +648,7 @@ details.lz[open] summary { margin-bottom: 6px; }
 .thead h1 { overflow-wrap: anywhere; }
 @media (max-width: 560px) { .card.nextup { flex-direction: column; align-items: stretch; } .card.nextup .btn { width: 100%; } }
 @media (max-width: 560px) {
-  .helpmenu { position: fixed; left: 12px; right: 12px; bottom: 12px; max-width: none; min-width: 0; padding: 8px; border-radius: 16px; box-shadow: 0 -4px 30px rgba(0,0,0,.18); }
+  .helpmenu, .helpmenu.unten { position: fixed; left: 12px; right: 12px; top: auto; bottom: 12px; max-height: calc(100vh - 90px); width: auto; max-width: none; min-width: 0; padding: 8px; border-radius: 16px; box-shadow: 0 -4px 30px rgba(0,0,0,.18); }
   .helpmenu.on::before { content: 'Hilfe'; display: block; padding: 6px 12px 8px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
 }
 .diag { font-weight: 500; }
@@ -7109,7 +7110,15 @@ function helpMenu() {
     (session.attempt > 0 || h > 0) ? it(1, 'revealSolution()', 'Lösung zeigen', 'Die Aufgabe zählt dann nicht als gelöst.') : it(0, '', 'Lösung zeigen', 'Erst nach einem Versuch oder einem Hinweis.', true)];
   return `<span class="helpwrap"><button type="button" class="btn btn-ghost btn-help" id="btnHelp" aria-haspopup="menu" aria-expanded="false" onclick="toggleHelp(event)">Hilfe <span aria-hidden="true" class="caret">▾</span></button><div class="helpmenu" id="helpMenu" role="menu" aria-label="Hilfe">${items.join('')}</div></span>`;
 }
-function toggleHelp(ev) { if (ev) ev.stopPropagation(); const m = $('helpMenu'), b = $('btnHelp'); if (!m) return; const on = !m.classList.contains('on'); m.classList.toggle('on', on); b.setAttribute('aria-expanded', on); if (on) { const f = m.querySelector('.hitem:not([disabled])'); f && f.focus(); } }
+function toggleHelp(ev) { if (ev) ev.stopPropagation(); const m = $('helpMenu'), b = $('btnHelp'); if (!m) return; const on = !m.classList.contains('on'); m.classList.toggle('on', on); b.setAttribute('aria-expanded', on); if (on) { placeHelp(); m.scrollTop = 0; const f = m.querySelector('.hitem:not([disabled])'); f && f.focus({ preventScroll: true }); } }
+// Menü dort öffnen, wo es ganz Platz hat: zuerst unter dem Knopf, sonst auf der Seite mit mehr Platz (dann scrollt es bei Bedarf in sich).
+function placeHelp() {
+  const m = $('helpMenu'), b = $('btnHelp'); if (!m || !b || !m.classList.contains('on')) return;
+  const k = b.getBoundingClientRect(), bar = document.querySelector('.topbar'), oben = k.top - (bar ? Math.max(0, bar.getBoundingClientRect().bottom) : 0) - 16, unten = document.documentElement.clientHeight - k.bottom - 16;
+  const nachUnten = unten >= m.scrollHeight + 2 || unten >= oben;
+  m.classList.toggle('unten', nachUnten); m.style.setProperty('--hmax', Math.max(120, Math.floor(nachUnten ? unten : oben)) + 'px');
+}
+window.addEventListener('resize', placeHelp); window.addEventListener('scroll', placeHelp, { passive: true });
 function closeHelp() { const m = $('helpMenu'); if (m) { m.classList.remove('on'); $('btnHelp') && $('btnHelp').setAttribute('aria-expanded', 'false'); } }
 document.addEventListener('click', e => { if (!e.target.closest || !e.target.closest('.helpwrap')) closeHelp(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeHelp(); if ($('mTour') && $('mTour').classList.contains('on') && currentUser) LS.set('mt_tour_' + studentKey(), true); } });
